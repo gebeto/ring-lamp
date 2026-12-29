@@ -288,7 +288,7 @@ void draw() {
       while (now - moved >= step) { moved += step; column++; }
       if (now - built > 1000 || !built || age < 50) { buildTicker(); built = now; }
       column %= ring::loopLength(strip.n);
-      ring::scroll(canvas, strip, column);
+      ring::scroll(canvas, strip, column, (now - moved) / (float)step);
       break;
     }
     case SIGN:
@@ -300,7 +300,7 @@ void draw() {
       ring::RGB green = ring::hex(0x00c828);
       strip.clear();
       strip.text("DONE", green);
-      ring::scroll(canvas, strip, (long)(age / 1000.0f * cfg.speed));
+      ring::scrollFor(canvas, strip, age, cfg.speed);
       canvas.row(7, ring::scale(green, ring::swell(age)));
       break;
     }
@@ -538,7 +538,7 @@ void loop() {
   static uint32_t last = 0;
   server.handleClient();
   keepWifi();
-  if (millis() - last >= 25) {
+  if (millis() - last >= 16) {  // about 60 frames a second, so that fades look smooth
     last = millis();
     draw();
   }

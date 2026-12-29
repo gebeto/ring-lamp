@@ -1,0 +1,68 @@
+# sign Specification
+
+## Purpose
+
+Defines the desk-sign view: a short colored text such as ON AIR or BUSY, drawn with a matching underline, that scrolls, stands still or pulses until another view replaces it.
+
+## Requirements
+
+### Requirement: Showing a sign
+The lamp SHALL show a sign when it receives sign text that is not empty, with an optional color and effect. The text SHALL be cut to 120 characters. If no valid 6-digit hex color is given, red SHALL be used. A request with empty text SHALL leave the current view unchanged.
+
+#### Scenario: Custom sign
+- **WHEN** a sign is requested with text `LUNCH`, color `00c828` and effect `scroll`
+- **THEN** `LUNCH` scrolls round the ring in green
+
+#### Scenario: Empty text
+- **WHEN** a sign is requested with empty text
+- **THEN** the current view keeps showing
+
+#### Scenario: Bad color
+- **WHEN** a sign is requested with color `zzz`
+- **THEN** the sign is shown in red
+
+### Requirement: Sign effects
+A sign SHALL use one of three effects: `scroll` (the default), `steady` or `pulse`. An unknown effect value SHALL be treated as `scroll`.
+
+#### Scenario: Unknown effect
+- **WHEN** a sign is requested with effect `blink`
+- **THEN** the sign scrolls
+
+### Requirement: Still signs only when short
+With the `steady` or `pulse` effect, a sign that is 12 columns wide or less SHALL stand still, front and back. A wider sign SHALL scroll at the configured text speed.
+
+#### Scenario: Short steady sign
+- **WHEN** `ON` is shown with the steady effect
+- **THEN** it stands still at the front and at the back
+
+#### Scenario: Long steady sign
+- **WHEN** `MEETING` (more than 12 columns) is shown with the steady effect
+- **THEN** it scrolls
+
+### Requirement: Pulse
+With the `pulse` effect, the text and the underline SHALL swell in brightness between about 35% and 100%, once every 3 seconds.
+
+#### Scenario: Pulsing sign
+- **WHEN** a sign is shown with the pulse effect
+- **THEN** its brightness rises and falls smoothly with a 3-second period
+
+### Requirement: Sign underline
+While a sign is showing, the bottom row (row 7) SHALL be lit all the way round in the sign's color, at 60% brightness. With the pulse effect, the underline SHALL also pulse.
+
+#### Scenario: Underline color
+- **WHEN** a red sign is showing
+- **THEN** the whole bottom row glows red at 60%
+
+### Requirement: Scrolling signs start from the beginning
+A scrolling sign SHALL start from its first column at the moment it is shown.
+
+#### Scenario: Sign replaced
+- **WHEN** a new sign is shown while another sign is scrolling
+- **THEN** the new sign starts scrolling from its beginning
+
+### Requirement: Preset signs
+The control page SHALL offer these preset signs, all with the scroll effect: On air (`ON AIR`, red), Meeting (`MEETING`, orange-red), Busy (`BUSY`, red), Focus (`FOCUS`, purple), Back soon (`BACK SOON`, orange) and Free (`FREE`, green). The page SHALL also offer a custom sign with a color picker, limited to 60 characters, which always uses the scroll effect.
+
+#### Scenario: Preset pressed
+- **WHEN** the user presses the Focus button
+- **THEN** `FOCUS` scrolls in purple (#7800ff)
