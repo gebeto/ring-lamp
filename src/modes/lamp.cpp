@@ -1,4 +1,4 @@
-// The ring as a lamp: fires, rainbow, plasma, warm white or a chosen color.
+// The ring as a lamp: fires, rainbow, plasma, lava lamp, warm white or a chosen color.
 #include "modes.h"
 #include "ring/effects.h"
 #include "settings.h"
@@ -13,7 +13,7 @@ class Lamp : public Mode {
   const char* route() const override { return "/api/lamp"; }
   bool configure(const Args& args) override {
     String e = args.get("effect");
-    effect = e == "fire" ? ring::FIRE : e == "calm" ? ring::CALM : e == "blaze" ? ring::BLAZE : e == "rainbow" ? ring::RAINBOW : e == "plasma" ? ring::PLASMA : e == "solid" ? ring::SOLID : ring::WARM;
+    effect = e == "fire" ? ring::FIRE : e == "calm" ? ring::CALM : e == "blaze" ? ring::BLAZE : e == "rainbow" ? ring::RAINBOW : e == "plasma" ? ring::PLASMA : e == "lava" ? ring::LAVA : e == "solid" ? ring::SOLID : ring::WARM;
     color = parseColor(args.get("color"), ring::hex(0xff8a2a));
     return true;
   }

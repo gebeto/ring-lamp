@@ -1,4 +1,4 @@
-// Lamp effects: fires, rainbow, plasma and plain colors.
+// Lamp effects: fires, rainbow, plasma, lava lamp and plain colors.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -8,7 +8,7 @@
 
 namespace ring {
 
-enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6 };
+enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6, LAVA = 7 };
 
 // How a fire behaves. Heights are in rows, rates are times a second.
 struct FireStyle {
@@ -35,6 +35,12 @@ struct Effects {
   float intensity = 0.5f;  // of the fires, 0 to 1
   float wind = 0, windTarget = 0, gustLeft = 0;
   bool lit = false;
+
+  // Lava lamp: blobs of wax that rise, linger and sink. y is in rows above the bottom.
+  static const int BLOBS = 5;
+  struct Blob { float x = 0, y = 0, radius = 2, speed = 0, pace = 0.5f, drift = 0, heading = 1, pause = 0; };
+  Blob blobs[BLOBS];
+  bool lavaLit = false;
   uint32_t seed = 2463534242u;
   uint32_t last = 0;
   float random() {
@@ -148,11 +154,74 @@ struct Effects {
       }
     }
   }
+  void moveLava(float dt) {
+    for (int i = 0; i < BLOBS; i++) {
+      Blob& b = blobs[i];
+      if (!lavaLit) {
+        b.x = (i + random()) * W / BLOBS;
+        b.y = random() * (H - 1);
+        b.radius = 1.3f + 0.9f * random();
+        b.heading = random() < 0.5f ? -1 : 1;
+        b.pace = 0.3f + 0.5f * random();
+        b.drift = (random() - 0.5f) * 0.6f;
+      }
+      float want = b.heading * b.pace;  // rows a second
+      if (b.pause > 0) {
+        want = 0;
+        b.pause -= dt;
+        if (b.pause <= 0) {  // set off the other way, at a new pace
+          b.heading = -b.heading;
+          b.pace = 0.3f + 0.5f * random();
+          b.drift = (random() - 0.5f) * 0.6f;
+        }
+      } else if ((b.heading > 0 && b.y >= H - 1.5f) || (b.heading < 0 && b.y <= 0.3f)) {
+        b.pause = (b.heading > 0 ? 2 : 1) + 2 * random();  // lingers longer at the top
+      }
+      b.speed += (want - b.speed) * fminf(1, 1.2f * dt);
+      b.y += b.speed * dt;
+      if (b.y < -1.5f) b.y = -1.5f;
+      if (b.y > H + 0.5f) b.y = H + 0.5f;
+      b.x = wrap(b.x + b.drift * dt);
+    }
+    lavaLit = true;
+  }
+  static float smooth(float a, float b, float v) {
+    v = (v - a) / (b - a);
+    v = v < 0 ? 0 : v > 1 ? 1 : v;
+    return v * v * (3 - 2 * v);
+  }
+  void lava(Canvas& c, uint32_t ms) {
+    float dt = (ms - last) / 1000.0f;
+    if (dt > 0.1f) dt = 0.1f;  // after a pause, carry on instead of jumping
+    last = ms;
+    moveLava(dt);
+
+    const RGB liquid = hex(0x200410), warmLiquid = hex(0x3a0a0c);
+    const RGB edge = hex(0xa01000), body = hex(0xff4a00), core = hex(0xffa020);
+    for (int y = 0; y < H; y++) {
+      float up = H - 1 - y;
+      RGB back = mix(liquid, warmLiquid, smooth(2.5f, 0, up));  // the heater glows at the base
+      for (int x = 0; x < W; x++) {
+        float field = 0;  // metaballs: blobs that come close melt into one
+        for (int i = 0; i < BLOBS; i++) {
+          const Blob& b = blobs[i];
+          float dx = fabsf(x - b.x);
+          if (dx > W / 2) dx = W - dx;  // the short way round, so there is no seam
+          float dy = (up - b.y) * 1.3f;  // taller than wide, like wax
+          field += b.radius * b.radius / (dx * dx + dy * dy + 0.05f);
+        }
+        float heat = smooth(1, 3, field);
+        RGB wax = heat < 0.5f ? mix(edge, body, heat * 2) : mix(body, core, heat * 2 - 1);
+        c.set(x, y, mix(back, wax, smooth(0.7f, 1.3f, field)));
+      }
+    }
+  }
   void draw(Canvas& c, Effect e, RGB color, uint32_t ms) {
     float t = ms / 1000.0f;
     if (e == FIRE) { fire(c, CAMPFIRE_STYLE, ms); return; }
     if (e == CALM) { fire(c, CALM_STYLE, ms); return; }
     if (e == BLAZE) { fire(c, BLAZE_STYLE, ms); return; }
+    if (e == LAVA) { lava(c, ms); return; }
     for (int y = 0; y < H; y++)
       for (int x = 0; x < W; x++) {
         float a = x * 6.2831853f / W;  // whole waves round the ring, so there is no seam
