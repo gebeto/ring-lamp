@@ -53,20 +53,44 @@ The plasma effect SHALL show slowly moving waves of color and brightness that jo
 - **WHEN** the plasma effect is selected
 - **THEN** waves, mostly blue, move slowly round the ring, with green and magenta at their peaks and troughs
 
-### Requirement: Lava lamp
-The lava lamp effect SHALL show a few soft blobs of glowing wax, red through orange to yellow-orange at their hottest, over a dim deep red-purple liquid that never goes fully dark. Blobs SHALL rise slowly from the bottom, linger near the top and sink back, each at its own pace, and blend smoothly where they meet. The effect SHALL join up round the ring with no visible seam.
+### Requirement: Lava lamp wax
+The lava lamp effect SHALL show glowing wax on a black background: only wax is lit, and every pixel away from the wax is fully off. A thin pool of wax SHALL lie along the bottom of the ring, and blobs SHALL leave it, rise, linger near the top, sink and rejoin it. Blobs SHALL blend smoothly where they meet, and the effect SHALL join up round the ring with no visible seam.
 
-#### Scenario: Blobs move slowly
+#### Scenario: Only wax glows
+- **WHEN** no blob or pool wax is near a pixel
+- **THEN** that pixel is fully off (black)
+
+#### Scenario: Pool on the bottom
+- **WHEN** the lava lamp effect is showing
+- **THEN** wax glows along the bottom row, with a slowly rippling surface that thins to dark in places instead of forming one solid stripe
+
+#### Scenario: Blobs leave and rejoin the pool
 - **WHEN** the lava lamp effect is watched for half a minute
-- **THEN** several blobs have risen and sunk, each taking many seconds to cross the ring's height, with no sudden jumps
+- **THEN** blobs bulge up out of the pool, pinch off and rise, and sinking blobs melt back into the pool instead of vanishing
+
+#### Scenario: Blobs move at lava lamp pace
+- **WHEN** a blob rises from the pool to the top
+- **THEN** the trip takes a few seconds (roughly 2 to 6), speeding up after it leaves the pool and slowing near the top, with no sudden jumps
+
+#### Scenario: Sinking is slower than rising
+- **WHEN** a blob's rise and its later sink are compared
+- **THEN** the sink takes longer than the rise
+
+#### Scenario: Shape follows motion
+- **WHEN** a blob is rising quickly
+- **THEN** it looks taller than it is wide, and it looks wider and flatter while it lingers near the top
+
+#### Scenario: Color follows temperature
+- **WHEN** a blob that just left the pool is compared with one that has lingered at the top
+- **THEN** the fresh blob is bright orange to yellow-orange and the cooled blob is a dimmer deep red, and neither is ever white
 
 #### Scenario: Blobs merge
 - **WHEN** two blobs pass close to each other
 - **THEN** they blend into one larger glowing shape instead of overlapping with a hard edge
 
-#### Scenario: Background stays lit
-- **WHEN** no blob is near a pixel
-- **THEN** that pixel shows the dim liquid color, not black
+#### Scenario: Clean edges
+- **WHEN** a blob moves slowly across a pixel at its edge
+- **THEN** that pixel fades smoothly to fully off, without lingering at a faint level or flickering on and off
 
 #### Scenario: Seamless round the ring
 - **WHEN** a blob crosses between columns 31 and 0
@@ -74,11 +98,15 @@ The lava lamp effect SHALL show a few soft blobs of glowing wax, red through ora
 
 #### Scenario: Resume without a jump
 - **WHEN** drawing pauses for longer than 0.1 s
-- **THEN** the blobs carry on as if only 0.1 s had passed
+- **THEN** the wax carries on as if only 0.1 s had passed
 
 #### Scenario: Fire intensity has no effect
 - **WHEN** the fire intensity setting is changed while the lava lamp is showing
 - **THEN** the lava lamp looks and moves the same
+
+#### Scenario: Keeps the frame rate
+- **WHEN** the lava lamp effect is drawn on the lamp
+- **THEN** drawing a frame takes well under the 16 ms frame interval, so the lamp holds about 60 frames a second
 
 ### Requirement: Warm white and solid color
 The warm effect SHALL light every pixel #ff8a2a. The solid effect SHALL light every pixel with the requested color, or #ff8a2a when no valid color is given.
