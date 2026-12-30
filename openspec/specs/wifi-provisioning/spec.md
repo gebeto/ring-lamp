@@ -18,7 +18,11 @@ The lamp SHALL open its own access point, named `RingLamp` with the password `ri
 
 #### Scenario: Home network gone
 - **WHEN** the lamp has been offline for more than 40 seconds
-- **THEN** the `RingLamp` network appears, and the ticker shows `WI-FI: RingLamp`
+- **THEN** the `RingLamp` network appears, and the ticker, if it is showing, shows `WI-FI: RingLamp`
+
+#### Scenario: Fresh lamp
+- **WHEN** the lamp starts with no saved network name
+- **THEN** the `RingLamp` network appears at once, and the ticker shows `WI-FI: RingLamp`
 
 ### Requirement: Retries pause while setup is in use
 While the setup network is open and at least one device is connected to it, the lamp SHALL NOT retry the saved network, because a retry disrupts the radio.

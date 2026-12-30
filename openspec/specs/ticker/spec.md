@@ -2,16 +2,24 @@
 
 ## Purpose
 
-Defines the lamp's default view: one scrolling line that combines a setup hint, the local time, the date, the current weather and a message set by the user.
+Defines the ticker view: one scrolling line that combines a setup hint, the local time, the date, the current weather and a message set by the user.
 
 ## Requirements
 
-### Requirement: Ticker is the default view
-The ticker SHALL be the view shown after start-up. It SHALL also be shown when the user selects it, and when a timer is stopped or finishes after being started from the ticker.
+### Requirement: When the ticker is shown
+The ticker SHALL be the view shown after start-up only when the setup network is open at start-up. It SHALL also be shown when the user selects it, and when a timer is stopped or finishes after being started from the ticker.
 
 #### Scenario: Start-up
-- **WHEN** the lamp powers on
-- **THEN** it shows the ticker
+- **WHEN** the lamp powers on with a saved Wi-Fi network
+- **THEN** it shows the campfire, not the ticker
+
+#### Scenario: Start-up without a saved network
+- **WHEN** the lamp powers on with no saved Wi-Fi network
+- **THEN** it shows the ticker, with the setup hint `WI-FI: RingLamp`
+
+#### Scenario: Selecting the ticker
+- **WHEN** the campfire is showing and a client requests `/api/ticker`
+- **THEN** the ticker is shown
 
 ### Requirement: Ticker contents and order
 The ticker SHALL show these items in order, each only when its condition is met:

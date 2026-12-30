@@ -125,3 +125,22 @@ The control page SHALL offer buttons for Campfire, Calm fire, Wild blaze, Rainbo
 #### Scenario: Lava lamp button
 - **WHEN** the user presses the Lava lamp button
 - **THEN** the lamp switches to the lava lamp effect
+
+### Requirement: Campfire at start-up
+When the lamp starts with a saved Wi-Fi network, it SHALL show lamp mode with the campfire effect, exactly as if `/api/lamp?effect=fire` had been requested. The campfire SHALL use the saved brightness and fire intensity. The effect that was showing before the restart SHALL NOT be restored.
+
+#### Scenario: Power on
+- **WHEN** the lamp powers on with a saved Wi-Fi network
+- **THEN** the ring shows the campfire, and the page's state line reads `Lamp on`
+
+#### Scenario: Previous effect not restored
+- **WHEN** the lamp is showing the lava lamp and is power-cycled
+- **THEN** it starts on the campfire
+
+#### Scenario: Saved fire intensity applies
+- **WHEN** the fire intensity was set to 80 and the lamp is power-cycled
+- **THEN** the start-up campfire is drawn at intensity 80
+
+#### Scenario: Timer over the start-up campfire
+- **WHEN** a timer is started while the start-up campfire is showing, and it is then stopped
+- **THEN** the campfire comes back

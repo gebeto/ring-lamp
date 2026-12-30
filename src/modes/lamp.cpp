@@ -6,7 +6,7 @@
 namespace {
 class Lamp : public Mode {
   ring::Effects effects;
-  ring::Effect effect = ring::WARM;
+  ring::Effect effect = ring::FIRE;  // campfire until a request picks another effect: the lamp starts on it
   ring::RGB color = ring::hex(0xff8a2a);
 
  public:

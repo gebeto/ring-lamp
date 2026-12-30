@@ -30,7 +30,8 @@ void setup() {
   weather::begin();
   wifi::begin();
   web::begin();
-  modes::show(modes::ticker());
+  // Start on the campfire, or on the ticker while the setup network is open so its hint shows.
+  modes::show(wifi::setupActive() ? modes::ticker() : modes::lamp());
 }
 
 void loop() {

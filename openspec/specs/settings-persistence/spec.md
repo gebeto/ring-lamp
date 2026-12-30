@@ -44,11 +44,15 @@ Brightness, night brightness, the night hours, the current limit, the text speed
 - **THEN** nothing is written to flash
 
 ### Requirement: View state is not kept
-The current view, a running timer and the lamp effect SHALL NOT be kept. After a reboot, the lamp SHALL always show the ticker.
+The current view, a running timer and the lamp effect SHALL NOT be kept. After a reboot, the lamp SHALL always show the campfire, or the ticker when it starts with no saved Wi-Fi network.
 
 #### Scenario: Reboot during a sign
 - **WHEN** the lamp is showing `ON AIR` and loses power
-- **THEN** it shows the ticker when it starts again
+- **THEN** it shows the campfire when it starts again
+
+#### Scenario: Reboot during a timer
+- **WHEN** a timer is running and the lamp loses power
+- **THEN** it shows the campfire when it starts again, with no timer running
 
 ### Requirement: Fixed build-time constants
 The data pin (GPIO 4), the setup network name and password (`RingLamp` / `ringlamp`) and the host name (`ringlamp`) SHALL be fixed at build time and SHALL NOT be changeable at runtime.

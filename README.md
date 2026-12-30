@@ -9,10 +9,10 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 
 ## Features
 
-- **Ticker** (the default view): the local time, the date, the current weather and your own message on one scrolling line. See [ticker](openspec/specs/ticker/spec.md).
+- **Ticker**: the local time, the date, the current weather and your own message on one scrolling line. See [ticker](openspec/specs/ticker/spec.md).
 - **Sign**: a colored desk sign with a matching underline. Presets are On air, Meeting, Busy, Focus, Back soon and Free, or you can set any text and color. It can scroll, stay still or pulse. See [sign](openspec/specs/sign/spec.md).
 - **Timer**: a countdown from 1 to 99 minutes with a progress bar. It shows `DONE` at the end, then returns to what was showing before. See [timer](openspec/specs/timer/spec.md).
-- **Lamp**: ambient effects, namely campfire, calm fire, wild blaze, rainbow, plasma, lava lamp, warm white and any solid color. See [lamp-effects](openspec/specs/lamp-effects/spec.md).
+- **Lamp** (what the lamp starts on, with the campfire): ambient effects, namely campfire, calm fire, wild blaze, rainbow, plasma, lava lamp, warm white and any solid color. See [lamp-effects](openspec/specs/lamp-effects/spec.md).
 - **Test pattern**: helps you match the firmware to how your panel is wired. See [panel-layout](openspec/specs/panel-layout/spec.md).
 - **Web page**: works on a phone, follows your light or dark theme, and is served by the lamp itself.
 - **HTTP API**: for scripts and home automation.
@@ -83,13 +83,13 @@ The serial console prints the lamp's address once it is online.
 
 ## First start
 
-1. Power the lamp. With no saved network, it opens its own Wi-Fi network named **`RingLamp`**, password **`ringlamp`**, and the ticker shows `WI-FI: RingLamp`.
+1. Power the lamp. With no saved network, it opens its own Wi-Fi network named **`RingLamp`**, password **`ringlamp`**, and the ticker shows `WI-FI: RingLamp`. Once it has a network, the lamp starts on the campfire.
 2. Join `RingLamp` from your phone. The control page should open by itself. If it doesn't, open any web address.
 3. In **Connect to your Wi-Fi**, choose your network, type its password and save. The lamp restarts and joins your network.
 4. Open **http://ringlamp.local** from a device on the same network.
 5. Type your **town** and choose °C or °F. The lamp looks the town up, then shows its weather and uses its time zone.
 
-If the lamp can't reach your network for 40 seconds, it opens `RingLamp` again and keeps retrying your network every 60 seconds. See [wifi-provisioning](openspec/specs/wifi-provisioning/spec.md) and [weather-time](openspec/specs/weather-time/spec.md).
+If the lamp can't reach your network for 40 seconds, it opens `RingLamp` again and keeps retrying your network every 60 seconds. The campfire doesn't show this: if the lamp seems offline, look for the `RingLamp` network, or press **Ticker** to see the `WI-FI: RingLamp` hint. See [wifi-provisioning](openspec/specs/wifi-provisioning/spec.md) and [weather-time](openspec/specs/weather-time/spec.md).
 
 ## Setting up the pixels
 
@@ -109,7 +109,7 @@ See [panel-layout](openspec/specs/panel-layout/spec.md).
 
 The control page has buttons for each view:
 
-- **Ticker**: back to the default view. Its message field takes up to 120 characters.
+- **Ticker**: the scrolling time, date and weather line. Its message field takes up to 120 characters.
 - **Signs**: the presets, plus custom text (up to 60 characters) with a color picker.
 - **Timer**: 5, 10, 15, 25, 45 and 60 minutes, and Stop.
 - **Lamp**: Campfire, Calm fire, Wild blaze, Rainbow, Plasma, Lava lamp, Warm white, and a color picker with **Use this color**.
@@ -128,7 +128,7 @@ Settings are saved in flash and survive a restart:
 | Fire intensity | 0–100 | 50 |
 | Temperature unit | °C or °F | °C |
 
-Night brightness applies only when it is lower than normal brightness, and only once the clock is set. The current view isn't saved: after a restart the lamp always shows the ticker. See [settings-persistence](openspec/specs/settings-persistence/spec.md).
+Night brightness applies only when it is lower than normal brightness, and only once the clock is set. The current view isn't saved: after a restart the lamp always starts on the campfire (or on the ticker with the setup hint, when no network is saved). See [settings-persistence](openspec/specs/settings-persistence/spec.md).
 
 ## HTTP API
 
@@ -208,7 +208,7 @@ The lamp's behavior is written down as [OpenSpec](https://github.com/Fission-AI/
 | [ring-display](openspec/specs/ring-display/spec.md) | The 32x8 ring canvas, font and scrolling |
 | [settings-persistence](openspec/specs/settings-persistence/spec.md) | What is saved, defaults and ranges |
 | [sign](openspec/specs/sign/spec.md) | Desk signs and presets |
-| [ticker](openspec/specs/ticker/spec.md) | The default scrolling view |
+| [ticker](openspec/specs/ticker/spec.md) | The scrolling time, date and weather view |
 | [timer](openspec/specs/timer/spec.md) | Countdown, progress bar and DONE |
 | [weather-time](openspec/specs/weather-time/spec.md) | NTP, town lookup, weather, time zone |
 | [web-control](openspec/specs/web-control/spec.md) | Control page, API, state JSON |
