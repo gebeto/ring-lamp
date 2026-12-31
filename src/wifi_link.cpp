@@ -41,6 +41,7 @@ void keep() {
   if (online) {
     if (!wasOnline) {
       Serial.printf("Open http://%s.local or http://%s\n", HOST, WiFi.localIP().toString().c_str());
+      Serial.printf("Free heap: %u bytes\n", (unsigned)ESP.getFreeHeap());
       MDNS.end();
       if (MDNS.begin(HOST)) MDNS.addService("http", "tcp", 80);
       if (setupNetwork) {

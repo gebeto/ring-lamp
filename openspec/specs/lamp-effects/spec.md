@@ -144,3 +144,36 @@ When the lamp starts with a saved Wi-Fi network, it SHALL show lamp mode with th
 #### Scenario: Timer over the start-up campfire
 - **WHEN** a timer is started while the start-up campfire is showing, and it is then stopped
 - **THEN** the campfire comes back
+
+### Requirement: Effects slide up to appear and down to leave
+A lamp effect SHALL appear by sliding up from below the bottom row into place, and SHALL leave by sliding down out of the bottom row. The whole picture SHALL move as one, rows that are not yet on the ring SHALL stay dark, and the effect SHALL keep moving while it slides. This SHALL apply to every lamp effect.
+
+#### Scenario: Campfire appears
+- **WHEN** the campfire is requested while the ticker is showing
+- **THEN** the flames rise into view from the bottom of the ring, still flickering, until the fire is in its usual place
+
+#### Scenario: Solid color leaves
+- **WHEN** a solid color is showing and a sign is requested
+- **THEN** the color moves down and goes out of the bottom row, leaving the top rows dark first
+
+#### Scenario: Lava keeps moving while it slides
+- **WHEN** the lava lamp is sliding in
+- **THEN** its blobs keep rising and sinking during the slide
+
+### Requirement: Smooth slide between rows
+The slide SHALL move by fractions of a row: between whole rows, each pixel SHALL blend between the rows above and below, so that the slide has no visible steps even though the ring is only 8 rows high.
+
+#### Scenario: Halfway through a row
+- **WHEN** a warm white effect has slid half a row into view
+- **THEN** the bottom row glows at about half its full warm white
+
+### Requirement: Switching from one effect to another
+Switching from one lamp effect to another SHALL slide the old effect down while the new one slides up, in parallel. Each SHALL keep its own motion: the outgoing fire keeps flickering while it sinks. Choosing a new solid color while a solid color is showing SHALL do the same.
+
+#### Scenario: Calm fire to wild blaze
+- **WHEN** the calm fire is showing and the wild blaze is requested
+- **THEN** the calm fire sinks out of the bottom while the blaze rises into place, both still moving
+
+#### Scenario: New solid color
+- **WHEN** solid `3060ff` is showing and solid `ff0000` is requested
+- **THEN** the blue slides down while the red slides up

@@ -35,12 +35,20 @@ void setup() {
 }
 
 void loop() {
-  static uint32_t last = 0;
+  static uint32_t last = 0, worst = 0;  // the slowest frame of the switch going on, in microseconds
   web::handle();
   wifi::keep();
   if (millis() - last >= 16) {  // about 60 frames a second, so that fades look smooth
     last = millis();
+    uint32_t start = micros();
     modes::frame(canvas, millis());
+    uint32_t took = micros() - start;
+    if (modes::changing()) {
+      if (took > worst) worst = took;
+    } else if (worst) {
+      Serial.printf("Switch done. Slowest frame: %u us\n", (unsigned)worst);  // must stay under 16000
+      worst = 0;
+    }
     panel::show(canvas, modes::current().dims());
   }
   delay(1);

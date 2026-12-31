@@ -216,7 +216,8 @@ src/
   weather.*         weather and town lookup, in a background task
   wifi_link.*       home network, setup network, captive page, mDNS
   web.*             the web page and /api routes
-  modes/            one file per view, plus modes.cpp to switch between them
+  modes/            one file per view, each with its own enter and leave, plus modes.cpp, which runs the
+                    leaving and arriving views side by side and merges their pictures
 include/ring/       drawing code with no hardware calls: canvas, font, text, effects, layout
 openspec/specs/     the behavior of the lamp, one folder per capability
 platformio.ini      build settings

@@ -66,3 +66,43 @@ Still text SHALL be drawn twice: centered on the front and centered on the seam 
 #### Scenario: Still text from either side
 - **WHEN** the text `BUSY` is drawn still
 - **THEN** one copy is centered on the front line and another is centered on the seam
+
+### Requirement: Scrolling text enters at the seam
+The seam at the back, where the panel's cable is, SHALL be where scrolling text starts. Text that appears SHALL start on a ring with none of its columns lit. Its first column SHALL come in at the seam, on the column next to it on the side the text scrolls from, and the rest SHALL follow at the text speed. Columns that have not come in yet SHALL stay dark. After its first lap, the text SHALL loop as usual.
+
+#### Scenario: Text appearing
+- **WHEN** scrolling text starts to appear
+- **THEN** its first column is the only one lit when it first shows, next to the seam, and the text fills the ring from the seam round
+
+#### Scenario: Short text after its first lap
+- **WHEN** a 10-column text has come all the way round once
+- **THEN** it carries on looping every 32 columns, as before
+
+### Requirement: Scrolling text leaves at the seam
+Scrolling text that leaves SHALL stop being fed in at the seam: from that moment no new column of it comes in. The columns already on the ring SHALL keep scrolling at the text speed and SHALL go out at the seam, at the end of the ring. The text is gone once its last column has passed the seam.
+
+#### Scenario: Text running away
+- **WHEN** scrolling text starts to leave
+- **THEN** the dark area grows from the seam round the ring behind its last column, until no column is lit
+
+#### Scenario: A long text leaving
+- **WHEN** a 100-column text leaves part of the way through its loop
+- **THEN** only the columns on the ring at that moment go round and out; the rest of the text is not shown
+
+### Requirement: One text follows another
+When scrolling text leaves and other scrolling text arrives, the arriving text SHALL come in at the seam 3 blank columns behind the last column of the leaving text, and both SHALL move at the same speed, so that they never overlap.
+
+#### Scenario: Ticker to sign
+- **WHEN** the ticker is scrolling and a scrolling sign is requested
+- **THEN** the sign's first column comes in at the seam 3 columns behind the ticker's last fed column, and follows it round
+
+### Requirement: Still text slides vertically
+Still text SHALL appear by sliding up from below the bottom row into place, and SHALL leave by sliding down out of the bottom row, with both copies (front and back) and any line on the bottom row that belongs to it moving together. The slide SHALL move by fractions of a row, blending between rows, so that it has no visible steps.
+
+#### Scenario: Still sign arrives
+- **WHEN** `ON` is shown with the steady effect
+- **THEN** both copies of `ON` and the underline rise from the bottom into place together
+
+#### Scenario: Countdown leaves
+- **WHEN** a running timer is stopped
+- **THEN** the number and its bar slide down out of the bottom of the ring

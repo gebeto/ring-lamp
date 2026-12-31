@@ -54,11 +54,15 @@ While a sign is showing, the bottom row (row 7) SHALL be lit all the way round i
 - **THEN** the whole bottom row glows red at 60%
 
 ### Requirement: Scrolling signs start from the beginning
-A scrolling sign SHALL start from its first column at the moment it is shown.
+A scrolling sign SHALL start from its first column at the moment it is shown: the ring starts with none of the sign's text lit, and its first column comes in at the seam. When a new sign replaces a scrolling sign, the old text SHALL scroll out at the seam and the new text SHALL follow it in from its first column.
 
 #### Scenario: Sign replaced
 - **WHEN** a new sign is shown while another sign is scrolling
-- **THEN** the new sign starts scrolling from its beginning
+- **THEN** the old sign runs out at the seam, and the new sign starts scrolling from its beginning, coming in at the seam behind the old one
+
+#### Scenario: Sign shown over the lamp
+- **WHEN** a scrolling sign is requested while a lamp effect is showing
+- **THEN** the sign's first column comes in at the seam while the effect slides down
 
 ### Requirement: Preset signs
 The control page SHALL offer these preset signs, all with the scroll effect: On air (`ON AIR`, red), Meeting (`MEETING`, orange-red), Busy (`BUSY`, red), Focus (`FOCUS`, purple), Back soon (`BACK SOON`, orange) and Free (`FREE`, green). The page SHALL also offer a custom sign with a color picker, limited to 60 characters, which always uses the scroll effect.
@@ -66,3 +70,14 @@ The control page SHALL offer these preset signs, all with the scroll effect: On 
 #### Scenario: Preset pressed
 - **WHEN** the user presses the Focus button
 - **THEN** `FOCUS` scrolls in purple (#7800ff)
+
+### Requirement: Underline during transitions
+A still sign's underline SHALL slide with its text. A scrolling sign's underline SHALL fade in over about 0.4 seconds when the sign arrives, and fade out over about 0.4 seconds when the sign starts to leave, while the text keeps scrolling out. When one sign replaces another, the two underlines SHALL cross-fade.
+
+#### Scenario: Scrolling sign arrives
+- **WHEN** a scrolling red sign is requested
+- **THEN** the whole bottom row fades up to red at 60% within about 0.4 seconds, while the text is still coming in
+
+#### Scenario: Red sign replaced by green sign
+- **WHEN** a scrolling red sign is replaced by a scrolling green sign
+- **THEN** the underline changes from red to green over about 0.4 seconds
