@@ -12,7 +12,7 @@ struct Settings {
   int32_t utcOffset = 0;     // seconds, from the weather service or the phone
   bool fahrenheit = false;
   int bright = 90, nightBright = 25, nightFrom = 23, nightTo = 7;
-  int limitMa = 2000, speed = 8;
+  int limitMa = 2000, speed = 12;
   int fire = 50;             // intensity of the fire effects, 0 to 100
   ring::Layout layout;
 };

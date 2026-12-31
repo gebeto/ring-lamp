@@ -32,9 +32,17 @@ Each saved setting SHALL have the range and the default below. A setting that ha
 | Night brightness | 0–255 | 25 |
 | Dim from hour, until hour | 0–23 | 23, 7 |
 | Current limit | 500–3000 mA | 2000 |
-| Text speed | 3–20 columns per second | 8 |
+| Text speed | 3–20 columns per second | 12 |
 | Fire intensity | 0–100 | 50 |
 | Layout: corner, zigzag, by rows, turn | 0–3, on/off, on/off, 0–31 | bottom right, on, off, 0 |
+
+#### Scenario: Text speed default on a fresh lamp
+- **WHEN** the lamp starts with no text speed saved and the ticker is showing
+- **THEN** the text moves 12 columns each second
+
+#### Scenario: Saved text speed is kept
+- **WHEN** the lamp starts with a text speed of 8 saved in flash
+- **THEN** the text speed is 8, not the default
 
 ### Requirement: Write only on change
 Brightness, night brightness, the night hours, the current limit, the text speed and the fire intensity SHALL be written to flash only when their value actually changes. The town, the place coordinates and the UTC offset SHALL also be written only when they change. The ticker message, the temperature unit and the layout settings SHALL be written each time they are sent.

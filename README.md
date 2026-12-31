@@ -124,7 +124,7 @@ Settings are saved in flash and survive a restart:
 | Night brightness | 0–255 | 25 |
 | Dim from hour / until hour | 0–23 | 23 / 7 |
 | Current cap | 500–3000 mA | 2000 mA |
-| Text speed | 3–20 columns per second | 8 |
+| Text speed | 3–20 columns per second | 12 |
 | Fire intensity | 0–100 | 50 |
 | Temperature unit | °C or °F | °C |
 
