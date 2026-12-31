@@ -165,6 +165,32 @@ curl "http://ringlamp.local/api/lamp?effect=lava"
 
 The full contract, including limits and the state JSON fields, is in [web-control](openspec/specs/web-control/spec.md).
 
+## Claude Code status light
+
+The lamp can show what [Claude Code](https://claude.com/claude-code) is doing, so you notice from across the room when it needs you. This repo is also a Claude Code plugin marketplace with one plugin, `ringlamp`, which calls the HTTP API above from Claude Code hooks. The firmware needs no change.
+
+| Lamp shows | When |
+|---|---|
+| Red, pulsing `ACTION` | Claude asks you to approve a tool, or asks you a question |
+| Green, steady `DONE` | Claude finished its turn |
+| The campfire | You send a prompt, a tool runs after you approve it, or the session ends |
+
+`ACTION` and `DONE` stay until you act. The idle reminder Claude sends a minute later does not replace `DONE`. The plugin sends a request only when the state changes, runs it in the background, and stays silent if the lamp is off, so it never slows Claude down.
+
+Install it in Claude Code from GitHub:
+
+```
+/plugin marketplace add gebeto/ring-lamp
+/plugin install ringlamp@ring-lamp
+```
+
+Or from a local clone, with `/plugin marketplace add /path/to/ring-lamp` as the first line. Run `/hooks` to see the six hooks the plugin adds, and turn the plugin off or on from `/plugin`.
+
+- The lamp is reached at `ringlamp.local`. If mDNS doesn't work on your network, set the lamp's IP address in `~/.claude/settings.json`: `"env": { "RINGLAMP_HOST": "192.168.1.50" }`.
+- An installed plugin is a copy. After changing files in `claude-plugin/`, update the plugin from `/plugin` to pick up the change.
+- With several Claude Code sessions open, the last event wins.
+- Try the script by hand: `sh claude-plugin/ringlamp.sh action`, then `done`, then `fire`.
+
 ## Troubleshooting
 
 | Problem | What to try |
@@ -194,6 +220,8 @@ src/
 include/ring/       drawing code with no hardware calls: canvas, font, text, effects, layout
 openspec/specs/     the behavior of the lamp, one folder per capability
 platformio.ini      build settings
+.claude-plugin/     makes this repo a Claude Code plugin marketplace
+claude-plugin/      the Claude Code status light plugin: hooks and ringlamp.sh
 ```
 
 ## Development and specs

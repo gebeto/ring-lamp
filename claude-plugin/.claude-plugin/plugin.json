@@ -1,0 +1,8 @@
+{
+  "name": "ringlamp",
+  "version": "1.0.0",
+  "description": "Shows Claude Code's state on a RingLamp: red ACTION when Claude needs you, green DONE when it finishes, the campfire when you act again",
+  "author": {
+    "name": "Yaroslav Nychkalo"
+  }
+}

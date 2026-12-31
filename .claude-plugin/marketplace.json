@@ -1,0 +1,14 @@
+{
+  "name": "ring-lamp",
+  "description": "Claude Code plugins for the RingLamp desk light",
+  "owner": {
+    "name": "Yaroslav Nychkalo"
+  },
+  "plugins": [
+    {
+      "name": "ringlamp",
+      "description": "Shows Claude Code's state on a RingLamp: red ACTION when Claude needs you, green DONE when it finishes",
+      "source": "./claude-plugin"
+    }
+  ]
+}
