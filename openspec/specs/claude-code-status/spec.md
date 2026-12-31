@@ -1,10 +1,10 @@
-# Spec Delta
+# claude-code-status Specification
 
 ## Purpose
 
 Shows Claude Code's state on the lamp (it needs your action, it has finished, or it is back to idle) so you can see it from across the room without watching the terminal.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Needs-action signal
 When Claude Code asks you to approve a permission, or asks you a question with its question tool, the lamp SHALL show the text `ACTION` in red (`ff0000`) with the pulse effect.
