@@ -66,11 +66,10 @@ inline constexpr PoliceStyle POLICE_STYLE = {1.5f, 0.6f, 0.06f, 0.12f, 0.24f, 0.
 
 // How the rising rings behave.
 struct RingsStyle {
-  float speed;  // in rows a second
+  int speed;  // in rows a second
   int most;     // the most lines at once; on 8 rows, 4 still leaves a dark row between two lines
 };
-// inline constexpr RingsStyle RINGS_STYLE = {(H - 1) / 2.0f, 4};  // bottom row to top row in 2 s
-inline constexpr RingsStyle RINGS_STYLE = {(H - 1) / 0.5f, 4};  // bottom row to top row in 2 s
+inline constexpr RingsStyle RINGS_STYLE = {(H - 1) * 2, 4};  // bottom row to top row in 0.5 s
 
 struct Effects {
   static const int TONGUES = 6, SPARKS = 6;
@@ -113,7 +112,8 @@ struct Effects {
   float policeClock = 0;
 
   // Rising rings: full-width lines of one color, spaced evenly, rising from the bottom row and coming back in at it.
-  float ringsClock = 0;
+  // The lead line's height above the bottom row, in thousandths of a row, kept in [0, H * 1000) so it never grows.
+  uint32_t ringsLift = 0;
   uint32_t seed = 2463534242u;
   uint32_t last = 0;
   float random() {
@@ -553,21 +553,22 @@ struct Effects {
   }
   void rings(Canvas& c, RGB color, int lines, uint32_t ms) {
     const RingsStyle& s = RINGS_STYLE;
-    float dt = (ms - last) / 1000.0f;
-    if (dt > 0.1f) dt = 0.1f;  // after a pause, carry on instead of jumping
+    const uint32_t round = H * 1000;  // one trip round the display, in thousandths of a row
+    uint32_t step = ms - last;
+    if (step > 100) step = 100;  // after a pause, carry on instead of jumping
     last = ms;
-    ringsClock += dt;
+    // Whole numbers, like scrolling text: ms times rows a second is thousandths of a row, so nothing rounds or builds up.
+    ringsLift = (ringsLift + step * (uint32_t)s.speed) % round;
     if (lines < 1) lines = 1;
     if (lines > s.most) lines = s.most;
 
     // How much of the line each row gets, in 1/256ths. Rows count up from the bottom.
     uint32_t share[H] = {};
-    float lift = fmodf(ringsClock * s.speed, (float)H);
     for (int i = 0; i < lines; i++) {
-      float p = fmodf(lift + i * (float)H / lines, (float)H);  // the line's height above the bottom row
-      int low = (int)p;
-      uint32_t up = (uint32_t)((p - low) * 256 + 0.5f);
-      share[low % H] += 256 - up;
+      uint32_t p = (ringsLift + i * round / lines) % round;  // the line's height above the bottom row, in thousandths
+      uint32_t low = p / 1000;
+      uint32_t up = ((p % 1000) * 256 + 500) / 1000;
+      share[low] += 256 - up;
       share[(low + 1) % H] += up;  // past the top row, it comes back in at the bottom
     }
     c.clear();

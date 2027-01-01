@@ -344,11 +344,11 @@ The rising rings effect SHALL draw one or more lines, each one row high and lit 
 - **THEN** each line lights all 8 columns of its row
 
 ### Requirement: Rising rings motion
-Each line SHALL rise at a steady speed from the bottom row to the top row in about 2 seconds, leave through the top and come back in at the bottom, in an endless loop. A line SHALL move by fractions of a row: between rows it SHALL be shared between the two rows by how far it has moved, so the motion shows no steps. After drawing pauses, the rings SHALL carry on as if only 0.1 s had passed.
+Each line SHALL rise at a steady speed of 14 rows a second, from the bottom row to the top row in about 0.5 seconds, leave through the top and come back in at the bottom, in an endless loop. A line SHALL move by fractions of a row: between rows it SHALL be shared between the two rows by how far it has moved, so the motion shows no steps. After drawing pauses, the rings SHALL carry on as if only 0.1 s had passed.
 
 #### Scenario: Steady rise
 - **WHEN** one line is watched from the bottom row
-- **THEN** it reaches the top row about 2 seconds later, moving at the same speed the whole way
+- **THEN** it reaches the top row about 0.5 seconds later, moving at the same speed the whole way
 
 #### Scenario: Halfway between rows
 - **WHEN** a line is halfway between two rows
@@ -361,6 +361,21 @@ Each line SHALL rise at a steady speed from the bottom row to the top row in abo
 #### Scenario: Resume without a jump
 - **WHEN** drawing pauses for longer than 0.1 s
 - **THEN** the rings carry on as if only 0.1 s had passed
+
+### Requirement: Rising rings stay smooth
+The rings SHALL move as smoothly as scrolling text. Each frame a line SHALL move by the time since the last frame times the speed, with no rounding error that builds up over time. Timekeeping SHALL use whole numbers, like text scrolling, so the motion stays as even after days of running as in the first minute.
+
+#### Scenario: Even steps
+- **WHEN** frames arrive 16 ms apart while one line rises
+- **THEN** the line moves the same distance, about 0.22 rows, every frame, within 1/256 of a row
+
+#### Scenario: After a long run
+- **WHEN** the rings have been showing for 3 days without a break
+- **THEN** each line still moves in even steps, with no stutter, at the same speed as when the rings started
+
+#### Scenario: Spacing holds
+- **WHEN** rings with 3 lines have been showing for a long time
+- **THEN** the lines are still evenly spaced, 8 / 3 rows apart, with no drift between them
 
 ### Requirement: Rising rings color
 The rings SHALL use the color given with the request, as `rrggbb` hex, parsed the same way as a sign's text color. With no valid color they SHALL use #ff8a2a.
