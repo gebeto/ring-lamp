@@ -1,4 +1,4 @@
-// Lamp effects: fires, rainbow, plasma, lava lamp, aurora, police light and plain colors.
+// Lamp effects: fires, rainbow, plasma, lava lamp, aurora, police light, rising rings and plain colors.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -8,7 +8,7 @@
 
 namespace ring {
 
-enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6, LAVA = 7, AURORA = 8, POLICE = 9 };
+enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6, LAVA = 7, AURORA = 8, POLICE = 9, RINGS = 10 };
 
 // How a fire behaves. Heights are in rows, rates are times a second.
 struct FireStyle {
@@ -64,6 +64,14 @@ struct PoliceStyle {
 };
 inline constexpr PoliceStyle POLICE_STYLE = {1.5f, 0.6f, 0.06f, 0.12f, 0.24f, 0.15f};
 
+// How the rising rings behave.
+struct RingsStyle {
+  float speed;  // in rows a second
+  int most;     // the most lines at once; on 8 rows, 4 still leaves a dark row between two lines
+};
+// inline constexpr RingsStyle RINGS_STYLE = {(H - 1) / 2.0f, 4};  // bottom row to top row in 2 s
+inline constexpr RingsStyle RINGS_STYLE = {(H - 1) / 0.5f, 4};  // bottom row to top row in 2 s
+
 struct Effects {
   static const int TONGUES = 6, SPARKS = 6;
   struct Tongue { float x = 0, width = 3, height = 0, target = 0, drift = 0, wait = 0; };
@@ -103,6 +111,9 @@ struct Effects {
   // Police light: a red and a blue half on the top two rows, spinning round and strobing in double flashes.
   // The picture is worked out from this clock alone.
   float policeClock = 0;
+
+  // Rising rings: full-width lines of one color, spaced evenly, rising from the bottom row and coming back in at it.
+  float ringsClock = 0;
   uint32_t seed = 2463534242u;
   uint32_t last = 0;
   float random() {
@@ -540,7 +551,33 @@ struct Effects {
       for (int y = 0; y < H; y++) c.set(x, y, y < 2 ? bar : y == 2 ? scale(bar, s.glow) : RGB{0, 0, 0});
     }
   }
-  void draw(Canvas& c, Effect e, RGB color, uint32_t ms) {
+  void rings(Canvas& c, RGB color, int lines, uint32_t ms) {
+    const RingsStyle& s = RINGS_STYLE;
+    float dt = (ms - last) / 1000.0f;
+    if (dt > 0.1f) dt = 0.1f;  // after a pause, carry on instead of jumping
+    last = ms;
+    ringsClock += dt;
+    if (lines < 1) lines = 1;
+    if (lines > s.most) lines = s.most;
+
+    // How much of the line each row gets, in 1/256ths. Rows count up from the bottom.
+    uint32_t share[H] = {};
+    float lift = fmodf(ringsClock * s.speed, (float)H);
+    for (int i = 0; i < lines; i++) {
+      float p = fmodf(lift + i * (float)H / lines, (float)H);  // the line's height above the bottom row
+      int low = (int)p;
+      uint32_t up = (uint32_t)((p - low) * 256 + 0.5f);
+      share[low % H] += 256 - up;
+      share[(low + 1) % H] += up;  // past the top row, it comes back in at the bottom
+    }
+    c.clear();
+    for (int row = 0; row < H; row++) {
+      uint32_t k = share[row] > 256 ? 256 : share[row];
+      if (!k) continue;
+      c.row(H - 1 - row, {(uint8_t)(color.r * k >> 8), (uint8_t)(color.g * k >> 8), (uint8_t)(color.b * k >> 8)});
+    }
+  }
+  void draw(Canvas& c, Effect e, RGB color, uint32_t ms, int lines = 1) {
     float t = ms / 1000.0f;
     if (e == FIRE) { fire(c, CAMPFIRE_STYLE, ms); return; }
     if (e == CALM) { fire(c, CALM_STYLE, ms); return; }
@@ -548,6 +585,7 @@ struct Effects {
     if (e == LAVA) { lava(c, ms); return; }
     if (e == AURORA) { aurora(c, ms); return; }
     if (e == POLICE) { police(c, ms); return; }
+    if (e == RINGS) { rings(c, color, lines, ms); return; }
     for (int y = 0; y < H; y++)
       for (int x = 0; x < W; x++) {
         float a = x * 6.2831853f / W;  // whole waves round the ring, so there is no seam

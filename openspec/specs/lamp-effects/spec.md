@@ -7,7 +7,7 @@ Defines the lamp's ambient lighting: three fire simulations, rainbow, plasma, a 
 ## Requirements
 
 ### Requirement: Choosing an effect
-The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire), `calm` (calm fire), `blaze` (wild blaze), `rainbow`, `plasma`, `lava` (lava lamp), `aurora`, `police`, `warm` or `solid`. An unknown or missing effect SHALL select `warm`.
+The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire), `calm` (calm fire), `blaze` (wild blaze), `rainbow`, `plasma`, `lava` (lava lamp), `aurora`, `police`, `rings` (rising rings), `warm` or `solid`. An unknown or missing effect SHALL select `warm`.
 
 #### Scenario: Unknown effect
 - **WHEN** lamp mode is requested with effect `disco`
@@ -24,6 +24,10 @@ The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire),
 #### Scenario: Police selected
 - **WHEN** lamp mode is requested with effect `police`
 - **THEN** the ring shows the police light effect
+
+#### Scenario: Rising rings selected
+- **WHEN** lamp mode is requested with effect `rings`
+- **THEN** the ring shows the rising rings effect
 
 ### Requirement: Fire effects
 The three fire effects SHALL draw flames that rise from the bottom of the ring all the way round, with a glowing base that never goes out. Flame tongues SHALL change height and drift, gusts SHALL lean the flames sideways and push them round the ring, and sparks SHALL rise and fade. Fire colors SHALL run from dark red through orange to a bright yellow-orange, and SHALL never reach white.
@@ -124,7 +128,7 @@ The warm effect SHALL light every pixel #ff8a2a. The solid effect SHALL light ev
 - **THEN** every pixel shows #3060ff, before brightness and the current limit are applied
 
 ### Requirement: Lamp controls on the page
-The control page SHALL offer buttons for Campfire, Calm fire, Wild blaze, Rainbow, Plasma, Lava lamp, Aurora, Police and Warm white. It SHALL also offer a color picker with a "Use this color" button for solid, a brightness slider (5–255) and a fire intensity slider (0–100). A slider SHALL send its value about 120 ms after the user stops moving it.
+The control page SHALL offer buttons for Campfire, Calm fire, Wild blaze, Rainbow, Plasma, Lava lamp, Aurora, Police and Warm white. It SHALL also offer a color picker with a "Use this color" button for solid, a rising rings row, a brightness slider (5–255) and a fire intensity slider (0–100). A slider SHALL send its value about 120 ms after the user stops moving it.
 
 #### Scenario: Moving the brightness slider
 - **WHEN** the user drags the brightness slider and lets go
@@ -184,7 +188,7 @@ The slide SHALL move by fractions of a row: between whole rows, each pixel SHALL
 - **THEN** the bottom row glows at about half its full warm white
 
 ### Requirement: Switching from one effect to another
-Switching from one lamp effect to another SHALL slide the old effect down while the new one slides up, in parallel. Each SHALL keep its own motion: the outgoing fire keeps flickering while it sinks. Choosing a new solid color while a solid color is showing SHALL do the same.
+Switching from one lamp effect to another SHALL slide the old effect down while the new one slides up, in parallel. Each SHALL keep its own motion: the outgoing fire keeps flickering while it sinks. Choosing a new solid color while a solid color is showing SHALL do the same, and so SHALL choosing a new color or line count while rising rings are showing.
 
 #### Scenario: Calm fire to wild blaze
 - **WHEN** the calm fire is showing and the wild blaze is requested
@@ -193,6 +197,14 @@ Switching from one lamp effect to another SHALL slide the old effect down while 
 #### Scenario: New solid color
 - **WHEN** solid `3060ff` is showing and solid `ff0000` is requested
 - **THEN** the blue slides down while the red slides up
+
+#### Scenario: New ring count
+- **WHEN** rising rings with 1 line are showing and rings with 3 lines in the same color are requested
+- **THEN** the single line slides down while the three lines slide up
+
+#### Scenario: Same rings again
+- **WHEN** rising rings are showing and rings with the same color and line count are requested
+- **THEN** the rings keep rising with no slide
 
 ### Requirement: Aurora curtains on a dark sky
 The aurora effect SHALL show soft curtains of light on a dark sky. Pixels away from any curtain SHALL be fully off. Each curtain SHALL be brightest along its lower edge and fade out toward its top, and its lower edge SHALL ripple up and down along the curtain instead of lying flat. There SHALL be gaps of dark sky between curtains.
@@ -319,3 +331,81 @@ The fire intensity setting and the solid color SHALL NOT affect the police effec
 #### Scenario: Slides with the bar
 - **WHEN** the police effect slides in from the ticker
 - **THEN** the flashing, spinning bar rises from the bottom row to the top two rows, and keeps spinning and flashing during the slide
+
+### Requirement: Rising rings look
+The rising rings effect SHALL draw one or more lines, each one row high and lit across every column, in a single color on a dark background. Every pixel that is not part of a line SHALL be fully off. On the ring each line forms a closed ring; on a flat panel it spans the panel's full width.
+
+#### Scenario: Full-width line
+- **WHEN** rising rings with 1 line are showing and the line sits exactly on a row
+- **THEN** every column of that row is lit in the chosen color and every other row is fully off
+
+#### Scenario: Matrix board
+- **WHEN** rising rings are showing on the 8x8 matrix
+- **THEN** each line lights all 8 columns of its row
+
+### Requirement: Rising rings motion
+Each line SHALL rise at a steady speed from the bottom row to the top row in about 2 seconds, leave through the top and come back in at the bottom, in an endless loop. A line SHALL move by fractions of a row: between rows it SHALL be shared between the two rows by how far it has moved, so the motion shows no steps. After drawing pauses, the rings SHALL carry on as if only 0.1 s had passed.
+
+#### Scenario: Steady rise
+- **WHEN** one line is watched from the bottom row
+- **THEN** it reaches the top row about 2 seconds later, moving at the same speed the whole way
+
+#### Scenario: Halfway between rows
+- **WHEN** a line is halfway between two rows
+- **THEN** both rows glow at about half the line's full brightness
+
+#### Scenario: Loops round
+- **WHEN** a line leaves through the top row
+- **THEN** it comes back in through the bottom row, with no jump in the spacing between lines
+
+#### Scenario: Resume without a jump
+- **WHEN** drawing pauses for longer than 0.1 s
+- **THEN** the rings carry on as if only 0.1 s had passed
+
+### Requirement: Rising rings color
+The rings SHALL use the color given with the request, as `rrggbb` hex, parsed the same way as a sign's text color. With no valid color they SHALL use #ff8a2a.
+
+#### Scenario: Chosen color
+- **WHEN** rings are requested with color `00ff80`
+- **THEN** a line that sits exactly on a row shows #00ff80, before brightness and the current limit are applied
+
+#### Scenario: No color
+- **WHEN** rings are requested with no color or with color `zzz`
+- **THEN** the lines are #ff8a2a
+
+### Requirement: Rising rings line count
+The number of lines rising at once SHALL be set by the request, from 1 to 4. The lines SHALL be spaced evenly over the height of the display, one every 8 / count rows on the 8-row boards, so that there is always a dark gap between two lines. A missing or non-numeric count SHALL mean 1; a count outside 1 to 4 SHALL be clamped into that range.
+
+#### Scenario: Two lines
+- **WHEN** rings are requested with 2 lines
+- **THEN** two lines rise together, 4 rows apart, with dark rows between them
+
+#### Scenario: Four lines
+- **WHEN** rings are requested with 4 lines
+- **THEN** four lines rise together, 2 rows apart, and when they sit exactly on rows, every other row is dark
+
+#### Scenario: Count out of range
+- **WHEN** rings are requested with 9 lines
+- **THEN** 4 lines rise
+
+#### Scenario: No count
+- **WHEN** rings are requested with no line count
+- **THEN** 1 line rises
+
+### Requirement: Rising rings settings and cost
+The fire intensity setting SHALL NOT affect the rising rings. The rings SHALL slide in and out like every other lamp effect, still rising during the slide. Drawing a frame SHALL take well under the 16 ms frame interval on both boards.
+
+#### Scenario: Fire intensity has no effect
+- **WHEN** the fire intensity setting is changed while the rings are showing
+- **THEN** the rings look and move the same
+
+#### Scenario: Rises while sliding in
+- **WHEN** the rings slide in from the ticker
+- **THEN** the lines keep rising during the slide
+
+### Requirement: Rising rings controls on the page
+The Lamp section of the control page SHALL offer a rising rings row with its own color picker (starting at #ff8a2a), a line count choice of 1, 2, 3 or 4 (starting at 1) and a "Rising rings" button. The button SHALL request the rings effect with the picked color and line count.
+
+#### Scenario: Show rings from the page
+- **WHEN** the user picks #00ff80 and 3 lines and presses "Rising rings"
+- **THEN** the lamp shows three rising lines in #00ff80
