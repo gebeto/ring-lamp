@@ -47,6 +47,16 @@ struct Strip {
       for (int i = from; i <= to; i++) column(glyph[i], c);
     }
   }
+  // Adds the digits of `s` in the narrow 3x7 font, with one empty column between them. Anything else is skipped.
+  void digits(const char* s, RGB c) {
+    bool first = true;
+    for (; *s; s++) {
+      if (*s < '0' || *s > '9') continue;
+      if (!first) gap(1);
+      first = false;
+      for (int i = 0; i < 3; i++) column(NARROW_DIGITS[*s - '0'][i], c);
+    }
+  }
 };
 
 }  // namespace ring

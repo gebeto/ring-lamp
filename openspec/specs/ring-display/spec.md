@@ -7,10 +7,14 @@ Defines the lamp's drawing surface: a 32x8 pixel ring with no edges, how text is
 ## Requirements
 
 ### Requirement: Ring canvas
-The display SHALL be a canvas 32 columns wide and 8 rows high, with row 0 at the top. Columns wrap round: a position past column 31 continues at column 0, and a negative position continues from column 31. Rows outside 0–7 SHALL be ignored.
+The display SHALL be a canvas as wide and as high as the board profile says: 32 columns by 8 rows for the ring, 8 by 8 for the matrix. Row 0 is at the top. Columns wrap round: a position past the last column continues at column 0, and a negative position continues from the last column. Rows outside the canvas SHALL be ignored.
 
 #### Scenario: Drawing past the last column wraps
-- **WHEN** a pixel is drawn at column 33, row 2
+- **WHEN** a pixel is drawn at column 33, row 2 on the 32-column ring
+- **THEN** column 1, row 2 is lit
+
+#### Scenario: Wrapping on the matrix
+- **WHEN** a pixel is drawn at column 9, row 2 on the 8-column matrix
 - **THEN** column 1, row 2 is lit
 
 #### Scenario: Drawing outside the rows is ignored
@@ -18,11 +22,15 @@ The display SHALL be a canvas 32 columns wide and 8 rows high, with row 0 at the
 - **THEN** no pixel on the canvas changes
 
 ### Requirement: Front and seam
-The front of the ring SHALL be the line between columns 15 and 16. The seam, where column 31 meets column 0, SHALL be at the back.
+The front SHALL be the line at the middle of the canvas, between columns W/2-1 and W/2 for a canvas W columns wide: between columns 15 and 16 on the ring, and between columns 3 and 4 on the matrix. The seam, where the last column meets column 0, SHALL be at the back of a ring. On a flat display the seam is the pair of side edges.
 
 #### Scenario: Text centered at the front
-- **WHEN** a still text 10 columns wide is drawn at the front
+- **WHEN** a still text 10 columns wide is drawn at the front of the ring
 - **THEN** it covers columns 11 to 20
+
+#### Scenario: Text centered on the matrix
+- **WHEN** a still text 6 columns wide is drawn on the matrix
+- **THEN** it covers columns 1 to 6
 
 ### Requirement: Text font
 Text SHALL be drawn in a 5x7 font for the printable ASCII characters (32–126), using rows 0–6, with one blank column between characters. Blank columns at the sides of each glyph SHALL be trimmed. A space SHALL be one column wide. The UTF-8 degree sign (°) SHALL have its own 3-column glyph. Any other character SHALL be drawn as `?`.
@@ -43,15 +51,19 @@ A single line of drawn text SHALL hold at most 1200 columns. Columns past that l
 - **THEN** only the first 1200 columns are shown, and no error is reported
 
 ### Requirement: Endless scroll
-Scrolling text SHALL move round the ring continuously. The text SHALL be followed by a 3-column gap, and the loop SHALL be at least 32 columns long. Between whole steps, each pixel SHALL fade from one column to the next, so the movement looks smooth.
+Scrolling text SHALL move round the display continuously. The text SHALL be followed by a 3-column gap, and the loop SHALL be at least as long as the display is wide. Between whole steps, each pixel SHALL fade from one column to the next, so the movement looks smooth.
 
 #### Scenario: Short text
-- **WHEN** a 10-column text scrolls
+- **WHEN** a 10-column text scrolls on the 32-column ring
 - **THEN** it comes round once every 32 columns of movement
 
 #### Scenario: Long text
 - **WHEN** a 100-column text scrolls
 - **THEN** it comes round once every 103 columns of movement
+
+#### Scenario: Short text on the matrix
+- **WHEN** a 4-column text scrolls on the 8-column matrix
+- **THEN** it comes round once every 8 columns of movement
 
 ### Requirement: Time-based scroll speed
 When scrolling is driven by elapsed time, the text SHALL move at the configured speed, in columns per second. Whole-number arithmetic SHALL keep the movement smooth after days of uptime.
@@ -61,11 +73,15 @@ When scrolling is driven by elapsed time, the text SHALL move at the configured 
 - **THEN** the text has moved 8 columns
 
 ### Requirement: Still text front and back
-Still text SHALL be drawn twice: centered on the front and centered on the seam at the back.
+On a ring, still text SHALL be drawn twice: centered on the front and centered on the seam at the back. On a flat display, it SHALL be drawn once, centered on the front.
 
 #### Scenario: Still text from either side
-- **WHEN** the text `BUSY` is drawn still
+- **WHEN** the text `BUSY` is drawn still on the ring
 - **THEN** one copy is centered on the front line and another is centered on the seam
+
+#### Scenario: Still text on the matrix
+- **WHEN** the text `7` is drawn still on the matrix
+- **THEN** exactly one copy is drawn, centered on the matrix
 
 ### Requirement: Scrolling text enters at the seam
 The seam at the back, where the panel's cable is, SHALL be where scrolling text starts. Text that appears SHALL start on a ring with none of its columns lit. Its first column SHALL come in at the seam, on the column next to it on the side the text scrolls from, and the rest SHALL follow at the text speed. Columns that have not come in yet SHALL stay dark. After its first lap, the text SHALL loop as usual.
@@ -97,12 +113,12 @@ When scrolling text leaves and other scrolling text arrives, the arriving text S
 - **THEN** the sign's first column comes in at the seam 3 columns behind the ticker's last fed column, and follows it round
 
 ### Requirement: Still text slides vertically
-Still text SHALL appear by sliding up from below the bottom row into place, and SHALL leave by sliding down out of the bottom row, with both copies (front and back) and any line on the bottom row that belongs to it moving together. The slide SHALL move by fractions of a row, blending between rows, so that it has no visible steps.
+Still text SHALL appear by sliding up from below the bottom row into place, and SHALL leave by sliding down out of the bottom row. Every copy of it (front and back on a ring, the single copy on a flat display) and any line on the bottom row that belongs to it SHALL move together. The slide SHALL move by fractions of a row, blending between rows, so that it has no visible steps.
 
 #### Scenario: Still sign arrives
-- **WHEN** `ON` is shown with the steady effect
+- **WHEN** `ON` is shown with the steady effect on the ring
 - **THEN** both copies of `ON` and the underline rise from the bottom into place together
 
 #### Scenario: Countdown leaves
 - **WHEN** a running timer is stopped
-- **THEN** the number and its bar slide down out of the bottom of the ring
+- **THEN** the number and its bar slide down out of the bottom of the display

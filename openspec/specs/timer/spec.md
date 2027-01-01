@@ -25,7 +25,7 @@ A request for 0 minutes or fewer SHALL stop a running timer, or end a DONE displ
 - **THEN** the remembered view comes back
 
 ### Requirement: Time-left display
-The time left SHALL be shown as still text, front and back. While more than 60 seconds remain, the lamp SHALL show the minutes left, rounded up: in blue (#0078ff) above 5 minutes, and in orange (#ff7800) at 5 minutes or fewer. In the last 60 seconds, it SHALL show the seconds left, rounded up, in red.
+The time left SHALL be shown as still text: front and back on a ring, once and centered on a flat display. While more than 60 seconds remain, the display SHALL show the minutes left, rounded up: in blue (#0078ff) above 5 minutes, and in orange (#ff7800) at 5 minutes or fewer. In the last 60 seconds, it SHALL show the seconds left, rounded up, in red.
 
 #### Scenario: Many minutes left
 - **WHEN** 12 min 10 s remain
@@ -40,15 +40,19 @@ The time left SHALL be shown as still text, front and back. While more than 60 s
 - **THEN** `43` is shown in red
 
 ### Requirement: Progress bar
-While the timer runs, the bottom row SHALL show a bar in the same color as the number. The bar SHALL be 16 pixels long, starting at column 8 and repeated starting at column 24. The last lit pixel SHALL fade as the bar shrinks. While more than 60 seconds remain, the bar SHALL show the part of the total time that is left. In the last minute, it SHALL show the part of 60 seconds that is left.
+While the timer runs, the bottom row SHALL show a bar in the same color as the number. The last lit pixel SHALL fade as the bar shrinks. On the ring, the bar SHALL be 16 pixels long, starting at column 8 and repeated starting at column 24. On a flat display, there SHALL be one bar across the full width, starting at column 0. While more than 60 seconds remain, the bar SHALL show the part of the total time that is left. In the last minute, it SHALL show the part of 60 seconds that is left.
 
 #### Scenario: Halfway
-- **WHEN** half of a 20-minute timer is left
+- **WHEN** half of a 20-minute timer is left on the ring
 - **THEN** 8 pixels of each 16-pixel bar are lit
 
 #### Scenario: Last minute bar
-- **WHEN** 30 seconds remain
+- **WHEN** 30 seconds remain on the ring
 - **THEN** each bar is half lit, in red
+
+#### Scenario: Halfway on the matrix
+- **WHEN** half of a 20-minute timer is left on the 8-column matrix
+- **THEN** the 4 leftmost pixels of the bottom row are lit, and there is no second bar
 
 ### Requirement: DONE signal
 When the countdown reaches zero, the lamp SHALL show `DONE` scrolling in green, with the bottom row pulsing green. After 60 seconds, it SHALL return to the remembered view.
@@ -63,3 +67,18 @@ The control page SHALL offer timer buttons for 5, 10, 15, 25, 45 and 60 minutes,
 #### Scenario: Preset pressed
 - **WHEN** the user presses 15
 - **THEN** a 15-minute countdown starts
+
+### Requirement: Narrow digits when the number does not fit
+When the time left drawn in the normal font is wider than the display, it SHALL be drawn in narrow digits instead: each digit 3 columns wide and 7 rows high, on rows 0–6, with one blank column between digits. Every number from 1 to 99 SHALL then fit within 7 columns.
+
+#### Scenario: Two digits on the matrix
+- **WHEN** 25 minutes remain on the 8-column matrix
+- **THEN** `25` is drawn in narrow digits, 7 columns wide, centered
+
+#### Scenario: One digit on the matrix
+- **WHEN** 4 minutes remain on the matrix
+- **THEN** `4` is drawn in the normal font, because it fits
+
+#### Scenario: Ring keeps the normal font
+- **WHEN** 25 minutes remain on the 32-column ring
+- **THEN** `25` is drawn in the normal font

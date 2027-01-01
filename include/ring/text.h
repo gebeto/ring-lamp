@@ -54,16 +54,18 @@ inline void scrollFor(Canvas& c, const Strip& s, uint32_t ms, int speed, float k
   Scrolled at = scrolled(ms, speed, start);
   scroll(c, s, at.step, at.part, k, from, to);
 }
-// The text stands still, once in front and once at the back.
+// The text stands still, once in front and once at the back. A flat display has no back, so it gets only the front copy.
 inline void still(Canvas& c, const Strip& s, float k = 1) {
-  for (int copy = 0; copy < 2; copy++) {
+  const int copies = FLAT ? 1 : 2;
+  for (int copy = 0; copy < copies; copy++) {
     int left = (copy ? 0 : FRONT) - s.n / 2;
     for (int i = 0; i < s.n; i++)
       for (int y = 0; y < 7; y++)
         if (s.bits[i] >> y & 1) c.set(left + i, y, scale(s.color[i], k));
   }
 }
-const int STILL_MAX = 12;  // about as many columns as can be read from one side
+// About as many columns as can be read from one side, and no more than the display is wide.
+const int STILL_MAX = W < 12 ? W : 12;
 
 // A slow swell between 35% and 100%, once every 3 seconds.
 inline float swell(uint32_t ms) { return 0.675f + 0.325f * sinf(ms * 6.2831853f / 3000.0f); }

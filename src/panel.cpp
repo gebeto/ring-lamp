@@ -34,8 +34,9 @@ void output(const ring::Canvas& canvas, float k) {
     for (int x = 0; x < ring::W; x++) {
       ring::RGB c = canvas.px[y][x];
       uint8_t* p = out[ring::pixelIndex(cfg.layout, x, y)];
-      p[0] = (uint8_t)(c.g * k + 0.5f);  // WS2812B takes green first
-      p[1] = (uint8_t)(c.r * k + 0.5f);
+      uint8_t r = (uint8_t)(c.r * k + 0.5f), g = (uint8_t)(c.g * k + 0.5f);
+      p[0] = RING_ORDER_GRB ? g : r;  // WS2812B usually takes green first; the board profile says
+      p[1] = RING_ORDER_GRB ? r : g;
       p[2] = (uint8_t)(c.b * k + 0.5f);
     }
   send();

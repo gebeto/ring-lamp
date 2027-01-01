@@ -30,6 +30,10 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 | Wires and connectors | Thick enough for the supply current on the 5 V and GND runs | TODO: gauge used |
 | Enclosure and diffuser | Holds the panel as a ring | TODO: describe or link the design |
 
+### Other board: Waveshare ESP32-S3-Matrix
+
+The same firmware also builds for the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/wiki/ESP32-S3-Matrix), an ESP32-S3 board with an 8x8 WS2812B matrix on it. It needs no other parts and no wiring: plug it into USB-C. On the flat 8x8, still text and the timer are drawn once, centered, text that is wider than 8 columns scrolls, the timer uses narrow digits for two-digit numbers, and the test pattern shows `F` instead of `ABC`. Its board profile (size, data pin, color order, power limits and pixel layout) is in the `waveshare-esp32-s3-matrix` section of [platformio.ini](platformio.ini).
+
 ## Wiring
 
 ```
@@ -57,7 +61,7 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 | Level shifter high-voltage output | Panel DIN |
 
 - The panel, the ESP32 and the level shifter **must share ground**.
-- The data line goes from GPIO 4, through the level shifter, to the panel's **DIN**. To use another pin, change `DATA_PIN` in [src/config.h](src/config.h).
+- The data line goes from GPIO 4, through the level shifter, to the panel's **DIN**. To use another pin, set `-DRING_DATA_PIN=<pin>` in the environment's `build_flags` in [platformio.ini](platformio.ini). The defaults are in [include/ring/board.h](include/ring/board.h).
 - Feed 5 V straight from the supply to the panel. Don't route it through the ESP32 board.
 - TODO: confirm how your build powers the ESP32 (from the supply's 5 V pin, as drawn, or from USB), and whether you added a capacitor across the panel's supply or a resistor on the data line.
 
@@ -65,6 +69,9 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 
 > [!WARNING]
 > 256 LEDs at full white could draw about 15 A at 5 V in theory. The firmware estimates the current of every frame and dims the whole frame when the estimate goes over the cap. The cap is set from 500 to 3000 mA and is 2000 mA by default. This is an **estimate in software, not a fuse**. Choose a supply and wires rated above the cap you set, and don't power the panel from the ESP32's USB port.
+
+> [!WARNING]
+> **ESP32-S3-Matrix:** Waveshare warns that the board overheats at high brightness, because its 64 LEDs are powered from USB through the board. Its firmware caps the current at 100–500 mA, 300 mA by default, and starts at brightness 40. This cap is also an **estimate in software**, not a measurement. Don't raise brightness and the cap together for long, and unplug the board if it gets hot to the touch.
 
 Details are in [brightness-power](openspec/specs/brightness-power/spec.md).
 
@@ -81,6 +88,15 @@ pio device monitor      # serial console at 115200 baud
 
 The serial console prints the lamp's address once it is online.
 
+For the Waveshare ESP32-S3-Matrix, name its environment:
+
+```sh
+pio run -e waveshare-esp32-s3-matrix -t upload     # build and flash the matrix
+pio device monitor -e waveshare-esp32-s3-matrix    # serial console over its USB-C port
+```
+
+If the upload can't connect, put the board in download mode: hold **BOOT**, tap **RESET**, release **BOOT**, then upload again. Tap **RESET** afterwards to start the new firmware.
+
 ## First start
 
 1. Power the lamp. With no saved network, it opens its own Wi-Fi network named **`RingLamp`**, password **`ringlamp`**, and the ticker shows `WI-FI: RingLamp`. Once it has a network, the lamp starts on the campfire.
@@ -95,12 +111,12 @@ If the lamp can't reach your network for 40 seconds, it opens `RingLamp` again a
 
 Panels are wired in different ways, and the ring can be rolled with the first LED anywhere. Match the firmware to your build in **Set up the pixels** on the control page:
 
-1. Press **Show test**. The lamp shows `ABC` in white at the front, with a green line above it.
+1. Press **Show test**. The lamp shows `ABC` in white at the front, with a green line above it (`F` on the 8x8 matrix). If the line is red, the board's color order is wrong.
 2. Adjust these settings until `ABC` reads upright, left to right, with the green line on top. Each change applies straight away and is saved.
    - **Corner** where the first LED is, seen from outside with the lamp upright. The default is bottom right.
    - **Every other line runs backward** (zigzag). On by default.
    - **Lines run round the ring** (by rows) instead of up and down. Off by default.
-   - **Turn**: rotates the picture 0–31 columns round the ring, to move the front. The default is 0.
+   - **Turn**: rotates the picture 0–31 columns round the ring, to move the front (0–7 on the matrix). The default is 0.
 3. Choose any other view to leave the test pattern.
 
 See [panel-layout](openspec/specs/panel-layout/spec.md).
@@ -120,10 +136,10 @@ Settings are saved in flash and survive a restart:
 
 | Setting | Range | Default |
 |---|---|---|
-| Brightness | 5–255 | 90 |
+| Brightness | 5–255 | 90 (matrix: 40) |
 | Night brightness | 0–255 | 25 |
 | Dim from hour / until hour | 0–23 | 23 / 7 |
-| Current cap | 500–3000 mA | 2000 mA |
+| Current cap | 500–3000 mA (matrix: 100–500 mA) | 2000 mA (matrix: 300 mA) |
 | Text speed | 3–20 columns per second | 12 |
 | Fire intensity | 0–100 | 50 |
 | Temperature unit | °C or °F | °C |
@@ -209,7 +225,7 @@ Or from a local clone, with `/plugin marketplace add /path/to/ring-lamp` as the 
 ```
 src/
   main.cpp          setup and the main loop, about 60 frames a second
-  config.h          data pin and network names: change these if your wiring differs
+  config.h          network names, and the data pin from the board profile
   settings.*        the saved settings (Preferences)
   clock.*           local time
   panel.*           LED output, night dimming, current cap
@@ -218,9 +234,10 @@ src/
   web.*             the web page and /api routes
   modes/            one file per view, each with its own enter and leave, plus modes.cpp, which runs the
                     leaving and arriving views side by side and merges their pictures
-include/ring/       drawing code with no hardware calls: canvas, font, text, effects, layout
+include/ring/       drawing code with no hardware calls: canvas, font, text, effects, layout, and board.h,
+                    the board profile (size, shape, pin, color order, power limits) with the ring's defaults
 openspec/specs/     the behavior of the lamp, one folder per capability
-platformio.ini      build settings
+platformio.ini      build settings, one environment per board
 .claude-plugin/     makes this repo a Claude Code plugin marketplace
 claude-plugin/      the Claude Code status light plugin: hooks and ringlamp.sh
 ```

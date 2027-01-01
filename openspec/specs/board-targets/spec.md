@@ -1,10 +1,10 @@
-# Spec Delta
+# board-targets Specification
 
 ## Purpose
 
 Defines which boards the firmware builds for and the board profile each build carries: display size and shape, LED data pin and color order, and power limits. Adding a board must not change how any existing board behaves.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Supported build targets
 The project SHALL build two firmware targets:

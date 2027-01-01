@@ -34,7 +34,8 @@ void sendState() {
   String s = "{\"now\":" + jsonText(modes::current().describe()) + ",\"online\":" + (online ? "true" : "false") + ",\"text\":" + jsonText(cfg.text) + ",\"city\":" + jsonText(cfg.city);
   s += ",\"units\":\"" + String(cfg.fahrenheit ? "f" : "c") + "\",\"speed\":" + cfg.speed + ",\"nf\":" + cfg.nightFrom + ",\"nt\":" + cfg.nightTo + ",\"nb\":" + cfg.nightBright;
   s += ",\"ma\":" + String(cfg.limitMa) + ",\"bright\":" + cfg.bright + ",\"fire\":" + cfg.fire + ",\"corner\":" + cfg.layout.corner + ",\"turn\":" + cfg.layout.turn;
-  s += ",\"zig\":" + String(cfg.layout.zigzag ? "true" : "false") + ",\"rows\":" + (cfg.layout.byRows ? "true" : "false") + "}";
+  s += ",\"zig\":" + String(cfg.layout.zigzag ? "true" : "false") + ",\"rows\":" + (cfg.layout.byRows ? "true" : "false");
+  s += ",\"cols\":" + String(ring::W) + ",\"maMin\":" + RING_MA_MIN + ",\"maMax\":" + RING_MA_MAX + "}";  // the board's limits, for the page
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "application/json", s);
 }
@@ -60,11 +61,11 @@ void handleSet() {
   numberArg("nb", 0, 255, cfg.nightBright);
   numberArg("nf", 0, 23, cfg.nightFrom);
   numberArg("nt", 0, 23, cfg.nightTo);
-  numberArg("ma", 500, 3000, cfg.limitMa);
+  numberArg("ma", RING_MA_MIN, RING_MA_MAX, cfg.limitMa);
   numberArg("speed", 3, 20, cfg.speed);
   numberArg("fire", 0, 100, cfg.fire);
   if (server.hasArg("corner")) store.putUChar("corner", cfg.layout.corner = constrain((int)server.arg("corner").toInt(), 0, 3));
-  if (server.hasArg("turn")) store.putUChar("turn", cfg.layout.turn = constrain((int)server.arg("turn").toInt(), 0, 31));
+  if (server.hasArg("turn")) store.putUChar("turn", cfg.layout.turn = constrain((int)server.arg("turn").toInt(), 0, ring::W - 1));
   if (server.hasArg("zig")) store.putBool("zig", cfg.layout.zigzag = server.arg("zig") == "1");
   if (server.hasArg("rows")) store.putBool("rows", cfg.layout.byRows = server.arg("rows") == "1");
   if (server.hasArg("city")) {

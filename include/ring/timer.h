@@ -10,11 +10,13 @@
 
 namespace ring {
 
-// A bar on the bottom row, repeated on the front and back halves. Its last pixel fades as the bar gets shorter.
+// A bar on the bottom row. Its last pixel fades as the bar gets shorter.
+// On a ring: 16 long, centered on the front and repeated at the back. On a flat display: one bar across the full width.
 inline void bar(Canvas& c, float part, RGB color) {
-  float lit = part * 16;
-  for (int half = 0; half < 2; half++)
-    for (int i = 0; i < lit && i < 16; i++) c.set(FRONT - 8 + half * 16 + i, 7, scale(color, lit - i));
+  const int len = FLAT ? W : 16, start = FLAT ? 0 : FRONT - 8, copies = FLAT ? 1 : 2;
+  float lit = part * len;
+  for (int copy = 0; copy < copies; copy++)
+    for (int i = 0; i < lit && i < len; i++) c.set(start + copy * len + i, H - 1, scale(color, lit - i));
 }
 // Minutes left, then seconds for the last minute.
 inline void drawTimer(Canvas& c, Strip& s, uint32_t leftMs, uint32_t totalMs) {
@@ -34,6 +36,10 @@ inline void drawTimer(Canvas& c, Strip& s, uint32_t leftMs, uint32_t totalMs) {
   }
   s.clear();
   s.text(text, color);
+  if (s.n > W) {  // too wide for a narrow display: the 3x7 digits fit any number up to 99 in 7 columns
+    s.clear();
+    s.digits(text, color);
+  }
   still(c, s);
   bar(c, part, color);
 }

@@ -2,7 +2,7 @@
 // Board: ESP32-C3 Super Mini, built with PlatformIO (see platformio.ini). Needs Arduino core 3.x. No extra libraries.
 //
 // Where things are:
-//   config.h            data pin and network names: change these if your wiring differs
+//   config.h            network names; the data pin comes from the board profile (include/ring/board.h)
 //   settings.h/.cpp     the saved settings (Preferences)
 //   clock.h/.cpp        local time
 //   panel.h/.cpp        LED output, night dimming, current limit

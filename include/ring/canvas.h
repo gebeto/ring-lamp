@@ -2,13 +2,15 @@
 #pragma once
 #include <string.h>
 
+#include "board.h"
 #include "color.h"
 
 namespace ring {
 
-const int W = 32;           // columns around the ring
-const int H = 8;            // rows, 0 at the top
-const int FRONT = 16;       // the front is the line between columns 15 and 16. The seam (31 to 0) is at the back
+const int W = RING_W;       // columns around the ring (or across a flat panel)
+const int H = RING_H;       // rows, 0 at the top
+const int FRONT = W / 2;    // the front is the line between columns W/2-1 and W/2. The seam (W-1 to 0) is at the back
+constexpr bool FLAT = RING_FLAT;  // a flat panel: seen from the front only, and the seam is its two side edges
 
 struct Canvas {
   RGB px[H][W];

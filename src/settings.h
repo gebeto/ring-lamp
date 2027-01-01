@@ -11,8 +11,8 @@ struct Settings {
   bool placed = false;       // lat and lon are known
   int32_t utcOffset = 0;     // seconds, from the weather service or the phone
   bool fahrenheit = false;
-  int bright = 90, nightBright = 25, nightFrom = 23, nightTo = 7;
-  int limitMa = 2000, speed = 12;
+  int bright = RING_BRIGHT_DEF, nightBright = 25, nightFrom = 23, nightTo = 7;
+  int limitMa = RING_MA_DEF, speed = 12;  // the board profile (ring/board.h) gives both defaults
   int fire = 50;             // intensity of the fire effects, 0 to 100
   ring::Layout layout;
 };

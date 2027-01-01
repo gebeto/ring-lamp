@@ -2,16 +2,17 @@
 #pragma once
 #include <stdint.h>
 
+#include "board.h"
 #include "canvas.h"
 
 namespace ring {
 
 // How the panel's single data line runs. Corners are as seen from outside, with the lamp upright.
 enum Corner { TOP_LEFT = 0, TOP_RIGHT = 1, BOTTOM_LEFT = 2, BOTTOM_RIGHT = 3 };
-struct Layout {
-  uint8_t corner = BOTTOM_RIGHT;
-  bool zigzag = true;
-  bool byRows = false;
+struct Layout {  // the defaults come from the board profile: bottom right, zigzag, by columns on the ring
+  uint8_t corner = RING_LAYOUT_CORNER;
+  bool zigzag = RING_LAYOUT_ZIG;
+  bool byRows = RING_LAYOUT_ROWS;
   uint8_t turn = 0;  // moves the picture this many columns round
 };
 inline int pixelIndex(const Layout& l, int x, int y) {
