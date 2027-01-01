@@ -7,7 +7,7 @@ Defines the lamp's ambient lighting: three fire simulations, rainbow, plasma, a 
 ## Requirements
 
 ### Requirement: Choosing an effect
-The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire), `calm` (calm fire), `blaze` (wild blaze), `rainbow`, `plasma`, `lava` (lava lamp), `aurora`, `police`, `rings` (rising rings), `warm` or `solid`. An unknown or missing effect SHALL select `warm`.
+The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire), `calm` (calm fire), `blaze` (wild blaze), `rainbow`, `plasma`, `lava` (lava lamp), `aurora`, `police`, `rings` (rising rings), `bounce` (bouncing rings), `warm` or `solid`. An unknown or missing effect SHALL select `warm`.
 
 #### Scenario: Unknown effect
 - **WHEN** lamp mode is requested with effect `disco`
@@ -28,6 +28,10 @@ The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire),
 #### Scenario: Rising rings selected
 - **WHEN** lamp mode is requested with effect `rings`
 - **THEN** the ring shows the rising rings effect
+
+#### Scenario: Bouncing rings selected
+- **WHEN** lamp mode is requested with effect `bounce`
+- **THEN** the ring shows the bouncing rings effect
 
 ### Requirement: Fire effects
 The three fire effects SHALL draw flames that rise from the bottom of the ring all the way round, with a glowing base that never goes out. Flame tongues SHALL change height and drift, gusts SHALL lean the flames sideways and push them round the ring, and sparks SHALL rise and fade. Fire colors SHALL run from dark red through orange to a bright yellow-orange, and SHALL never reach white.
@@ -424,3 +428,108 @@ The Lamp section of the control page SHALL offer a rising rings row with its own
 #### Scenario: Show rings from the page
 - **WHEN** the user picks #00ff80 and 3 lines and presses "Rising rings"
 - **THEN** the lamp shows three rising lines in #00ff80
+
+### Requirement: Bouncing rings look
+The bouncing rings effect SHALL draw one or more lines, each one row high and lit across every column, in a single color on a dark background. Every pixel that is not part of a line SHALL be fully off. Where two lines overlap, their rows SHALL add up, and a row SHALL never be brighter than the line's full color.
+
+#### Scenario: Full-width line
+- **WHEN** bouncing rings with 1 line are showing and the line sits exactly on a row
+- **THEN** every column of that row is lit in the chosen color and every other row is fully off
+
+#### Scenario: Matrix board
+- **WHEN** bouncing rings are showing on the 8x8 matrix
+- **THEN** each line lights all 8 columns of its row
+
+#### Scenario: Lines overlap
+- **WHEN** two lines sit exactly on the same row
+- **THEN** that row shows the chosen color at full strength, not brighter
+
+### Requirement: Bouncing rings motion
+Each line SHALL bounce between the bottom row and the top row and never leave the display. It SHALL slow to a stop at each end and be fastest halfway, following a sine curve. One full bounce, bottom to top and back, SHALL take 1 s. Between rows a line SHALL be shared between the two rows by how far it has moved, so the motion shows no steps. After drawing pauses, it SHALL carry on as if only 0.1 s had passed.
+
+#### Scenario: Bottom to top
+- **WHEN** one line is watched from the moment it sits on the bottom row
+- **THEN** it reaches the top row about 0.5 seconds later, and is back on the bottom row about 1 second after it started
+
+#### Scenario: Eases at the ends
+- **WHEN** a line's speed is compared near the top or bottom row and halfway up
+- **THEN** it moves slowest near the ends, stops for an instant as it turns, and moves fastest halfway up
+
+#### Scenario: Never leaves the display
+- **WHEN** a line reaches the top row
+- **THEN** it turns and moves back down, and no part of it appears at the bottom row
+
+#### Scenario: Halfway between rows
+- **WHEN** a line is halfway between two rows
+- **THEN** both rows glow at about half the line's full brightness
+
+#### Scenario: Resume without a jump
+- **WHEN** drawing pauses for longer than 0.1 s
+- **THEN** the lines carry on as if only 0.1 s had passed
+
+### Requirement: Bouncing rings stay smooth
+A line's height SHALL depend only on where it is in its bounce, worked out from whole-number time, with no rounding error that builds up. The motion SHALL stay as even after days of running as in the first minute.
+
+#### Scenario: No stutter
+- **WHEN** frames arrive 16 ms apart while one line bounces
+- **THEN** the distance it moves changes gradually from frame to frame, with no sudden jumps or pauses other than the turns at the ends
+
+#### Scenario: After a long run
+- **WHEN** the bouncing rings have been showing for 3 days without a break
+- **THEN** each line still moves smoothly, and a full bounce still takes 1 s
+
+#### Scenario: Spacing holds
+- **WHEN** bouncing rings with 3 lines have been showing for a long time
+- **THEN** the lines are still a third of a bounce apart, with no drift between them
+
+### Requirement: Bouncing rings color
+The bouncing rings SHALL use the color given with the request, as `rrggbb` hex, parsed the same way as a sign's text color. With no valid color they SHALL use #ff8a2a.
+
+#### Scenario: Chosen color
+- **WHEN** bouncing rings are requested with color `00ff80`
+- **THEN** a line that sits exactly on a row shows #00ff80, before brightness and the current limit are applied
+
+#### Scenario: No color
+- **WHEN** bouncing rings are requested with no color or with color `zzz`
+- **THEN** the lines are #ff8a2a
+
+### Requirement: Bouncing rings line count
+The number of lines bouncing at once SHALL be set by the request, from 1 to 4. The lines SHALL share the same 1 s bounce and be spread evenly through it, one every 1 / count of a bounce, so they pass through each other. A missing or non-numeric count SHALL mean 1; a count outside 1 to 4 SHALL be clamped into that range.
+
+#### Scenario: Two lines
+- **WHEN** bouncing rings are requested with 2 lines
+- **THEN** when one line is on the bottom row the other is on the top row, and they pass each other halfway up
+
+#### Scenario: Four lines
+- **WHEN** bouncing rings are requested with 4 lines
+- **THEN** four lines bounce, each a quarter of a bounce behind the one before, crossing each other as they go up and down
+
+#### Scenario: Count out of range
+- **WHEN** bouncing rings are requested with 9 lines
+- **THEN** 4 lines bounce
+
+#### Scenario: No count
+- **WHEN** bouncing rings are requested with no line count
+- **THEN** 1 line bounces
+
+#### Scenario: Changing the count
+- **WHEN** bouncing rings are showing and are requested again with a different line count or color
+- **THEN** the new rings slide in as a new effect
+
+### Requirement: Bouncing rings settings and cost
+The fire intensity setting SHALL NOT affect the bouncing rings. They SHALL slide in and out like every other lamp effect, still bouncing during the slide. Drawing a frame SHALL take well under the 16 ms frame interval on both boards.
+
+#### Scenario: Fire intensity has no effect
+- **WHEN** the fire intensity setting is changed while the bouncing rings are showing
+- **THEN** the rings look and move the same
+
+#### Scenario: Bounces while sliding in
+- **WHEN** the bouncing rings slide in from the ticker
+- **THEN** the lines keep bouncing during the slide
+
+### Requirement: Bouncing rings controls on the page
+The rings row in the Lamp section of the control page SHALL also offer a "Bouncing rings" button. It SHALL request the bounce effect with the color and line count picked in that row, the same ones the "Rising rings" button uses.
+
+#### Scenario: Show bouncing rings from the page
+- **WHEN** the user picks #00ff80 and 3 lines in the rings row and presses "Bouncing rings"
+- **THEN** the lamp shows three bouncing lines in #00ff80

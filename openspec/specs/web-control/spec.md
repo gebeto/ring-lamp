@@ -25,7 +25,7 @@ The lamp SHALL accept these requests that change the view, with parameters in th
 - `/api/ticker`: show the ticker.
 - `/api/sign?text=&color=&fx=`: show a sign.
 - `/api/timer?min=`: start a timer (0–99, where 0 stops it).
-- `/api/lamp?effect=&color=&lines=`: show a lamp effect. `lines` is used only by the `rings` effect.
+- `/api/lamp?effect=&color=&lines=`: show a lamp effect. `lines` is used only by the `rings` and `bounce` effects.
 - `/api/test`: show the pixel test pattern.
 
 Each SHALL reply with the state JSON.
@@ -37,6 +37,10 @@ Each SHALL reply with the state JSON.
 #### Scenario: Show rising rings
 - **WHEN** a client requests `/api/lamp?effect=rings&color=00ff80&lines=2`
 - **THEN** two green lines rise up the lamp, and the reply is the state JSON
+
+#### Scenario: Show bouncing rings
+- **WHEN** a client requests `/api/lamp?effect=bounce&color=00ff80&lines=2`
+- **THEN** two green lines bounce up and down the lamp, and the reply is the state JSON
 
 ### Requirement: Settings endpoint
 `/api/set` SHALL accept any mix of these parameters: `text`, `city`, `units` (`c` or `f`), `bright`, `nb`, `nf`, `nt`, `ma`, `speed`, `fire`, `corner`, `turn`, `zig` and `rows` (`1` means on). It SHALL clamp each value to its range, save only the parameters that are present, and reply with the state JSON. An empty value for `bright`, `nb`, `nf`, `nt`, `ma`, `speed` or `fire` SHALL be ignored. An empty `corner` or `turn` SHALL be read as 0.

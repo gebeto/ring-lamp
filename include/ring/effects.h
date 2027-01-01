@@ -1,4 +1,4 @@
-// Lamp effects: fires, rainbow, plasma, lava lamp, aurora, police light, rising rings and plain colors.
+// Lamp effects: fires, rainbow, plasma, lava lamp, aurora, police light, rising rings, bouncing rings and plain colors.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -8,7 +8,7 @@
 
 namespace ring {
 
-enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6, LAVA = 7, AURORA = 8, POLICE = 9, RINGS = 10 };
+enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6, LAVA = 7, AURORA = 8, POLICE = 9, RINGS = 10, BOUNCE = 11 };
 
 // How a fire behaves. Heights are in rows, rates are times a second.
 struct FireStyle {
@@ -71,6 +71,13 @@ struct RingsStyle {
 };
 inline constexpr RingsStyle RINGS_STYLE = {(H - 1) * 2, 4};  // bottom row to top row in 0.5 s
 
+// How the bouncing rings behave.
+struct BounceStyle {
+  int period;  // one full bounce, bottom row to top row and back, in ms
+  int most;    // the most lines at once
+};
+inline constexpr BounceStyle BOUNCE_STYLE = {1000, 4};
+
 struct Effects {
   static const int TONGUES = 6, SPARKS = 6;
   struct Tongue { float x = 0, width = 3, height = 0, target = 0, drift = 0, wait = 0; };
@@ -114,6 +121,9 @@ struct Effects {
   // Rising rings: full-width lines of one color, spaced evenly, rising from the bottom row and coming back in at it.
   // The lead line's height above the bottom row, in thousandths of a row, kept in [0, H * 1000) so it never grows.
   uint32_t ringsLift = 0;
+  // Bouncing rings: the same lines, bouncing between the bottom and top rows with sine easing, spread evenly through one bounce.
+  // Where the lead line is in its bounce, in ticks of 1/12 ms, kept in [0, period * 12) so it never grows.
+  uint32_t bouncePhase = 0;
   uint32_t seed = 2463534242u;
   uint32_t last = 0;
   float random() {
@@ -578,6 +588,37 @@ struct Effects {
       c.row(H - 1 - row, {(uint8_t)(color.r * k >> 8), (uint8_t)(color.g * k >> 8), (uint8_t)(color.b * k >> 8)});
     }
   }
+  void bounce(Canvas& c, RGB color, int lines, uint32_t ms) {
+    const BounceStyle& s = BOUNCE_STYLE;
+    const uint32_t TICKS = 12;  // a tick a twelfth of a ms, so a bounce splits evenly into 1, 2, 3 or 4 lines
+    const uint32_t period = (uint32_t)s.period * TICKS;
+    uint32_t step = ms - last;
+    if (step > 100) step = 100;  // after a pause, carry on instead of jumping
+    last = ms;
+    // Whole numbers, like scrolling text: the phase only ever wraps, so nothing rounds or builds up over days.
+    bouncePhase = (bouncePhase + step * TICKS) % period;
+    if (lines < 1) lines = 1;
+    if (lines > s.most) lines = s.most;
+
+    // How much of the line each row gets, in 1/256ths. Rows count up from the bottom.
+    uint32_t share[H] = {};
+    for (int i = 0; i < lines; i++) {
+      uint32_t p = (bouncePhase + i * period / lines) % period;
+      // The height is worked out afresh from the phase: 0 at the bottom row, H - 1 at the top, slowest at both ends.
+      float up = (1 - cosf(p * 6.2831853f / period)) * 0.5f;
+      uint32_t h = (uint32_t)(up * (H - 1) * 256 + 0.5f);  // in 1/256ths of a row
+      if (h > (uint32_t)(H - 1) * 256) h = (H - 1) * 256;  // float can land a hair past the top row
+      uint32_t low = h >> 8, frac = h & 255;
+      share[low] += 256 - frac;
+      if (frac) share[low + 1] += frac;  // never past the top row, so nothing comes back in at the bottom
+    }
+    c.clear();
+    for (int row = 0; row < H; row++) {
+      uint32_t k = share[row] > 256 ? 256 : share[row];  // crossing lines add up, but never past the full color
+      if (!k) continue;
+      c.row(H - 1 - row, {(uint8_t)(color.r * k >> 8), (uint8_t)(color.g * k >> 8), (uint8_t)(color.b * k >> 8)});
+    }
+  }
   void draw(Canvas& c, Effect e, RGB color, uint32_t ms, int lines = 1) {
     float t = ms / 1000.0f;
     if (e == FIRE) { fire(c, CAMPFIRE_STYLE, ms); return; }
@@ -587,6 +628,7 @@ struct Effects {
     if (e == AURORA) { aurora(c, ms); return; }
     if (e == POLICE) { police(c, ms); return; }
     if (e == RINGS) { rings(c, color, lines, ms); return; }
+    if (e == BOUNCE) { bounce(c, color, lines, ms); return; }
     for (int y = 0; y < H; y++)
       for (int x = 0; x < W; x++) {
         float a = x * 6.2831853f / W;  // whole waves round the ring, so there is no seam

@@ -25,7 +25,7 @@ input[type=range]{padding:0}input[type=color]{padding:4px;width:60px}input[type=
 <form id="own"><div class="r"><div><label for="st">Your own sign</label><input id="st" maxlength="60" required></div><input class="s" id="sc" type="color" value="#ff0000" aria-label="Sign color"><button class="s">Show</button></div></form></section>
 <section><h2>Timer, minutes</h2><div class="g" id="timers"></div></section>
 <section><h2>Lamp</h2><div class="g" id="lamps"></div><div class="r"><input class="s" id="lc" type="color" value="#ff8a2a" aria-label="Lamp color"><button id="solid">Use this color</button></div>
-<div class="r"><input class="s" id="rc" type="color" value="#ff8a2a" aria-label="Rings color"><select class="s" id="rl" aria-label="Number of rings" style="width:auto"><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option><option value="4">4 lines</option></select><button id="rings">Rising rings</button></div>
+<div class="r"><input class="s" id="rc" type="color" value="#ff8a2a" aria-label="Rings color"><select class="s" id="rl" aria-label="Number of rings" style="width:auto"><option value="1">1 line</option><option value="2">2 lines</option><option value="3">3 lines</option><option value="4">4 lines</option></select><button id="rings">Rising rings</button><button id="bounce">Bouncing rings</button></div>
 <label for="bright">Brightness</label><input id="bright" type="range" min="5" max="255">
 <label for="fire">Fire intensity</label><input id="fire" type="range" min="0" max="100"></section>
 <section><details><summary>Settings</summary><form id="set">
@@ -61,6 +61,7 @@ on("msg",()=>go("/api/set?"+q({text:$("text").value})));
 on("own",()=>go("/api/sign?"+q({text:$("st").value,color:$("sc").value.slice(1),fx:"scroll"})));
 $("solid").onclick=()=>go("/api/lamp?"+q({effect:"solid",color:$("lc").value.slice(1)}));
 $("rings").onclick=()=>go("/api/lamp?"+q({effect:"rings",color:$("rc").value.slice(1),lines:$("rl").value}));
+$("bounce").onclick=()=>go("/api/lamp?"+q({effect:"bounce",color:$("rc").value.slice(1),lines:$("rl").value}));
 ["bright","fire"].forEach(k=>{let timer;$(k).oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>go("/api/set?"+k+"="+$(k).value),120)}});
 on("set",()=>go("/api/set?"+q(Object.fromEntries(["city","units","speed","nf","nt","nb","ma"].map(k=>[k,$(k).value])))));
 $("test").onclick=()=>go("/api/test");
