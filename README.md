@@ -32,7 +32,7 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 
 ### Other board: Waveshare ESP32-S3-Matrix
 
-The same firmware also builds for the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/wiki/ESP32-S3-Matrix), an ESP32-S3 board with an 8x8 WS2812B matrix on it. It needs no other parts and no wiring: plug it into USB-C. On the flat 8x8, still text and the timer are drawn once, centered, text that is wider than 8 columns scrolls, the timer uses narrow digits for two-digit numbers, and the test pattern shows `F` instead of `ABC`. Its board profile (size, data pin, color order, power limits and pixel layout) is in the `waveshare-esp32-s3-matrix` section of [platformio.ini](platformio.ini).
+The same firmware also builds for the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/wiki/ESP32-S3-Matrix), an ESP32-S3 board with an 8x8 WS2812B matrix on it. It needs no other parts and no wiring: plug it into USB-C. On the flat 8x8, still text and the timer are drawn once, centered, text that is wider than 8 columns scrolls, the timer uses narrow digits for two-digit numbers, and the test pattern shows `F` instead of `ABC`. The picture is moved down one row so the 7-row text sits centered, and the bottom row (the sign underline, the timer bar) shows at the top; the test pattern is not moved. `RING_LAYOUT_SHIFT` in the board profile sets this. Its board profile (size, data pin, color order, power limits and pixel layout) is in the `waveshare-esp32-s3-matrix` section of [platformio.ini](platformio.ini).
 
 ## Wiring
 

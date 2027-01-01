@@ -17,6 +17,8 @@ struct Layout {  // the defaults come from the board profile: bottom right, zigz
 };
 inline int pixelIndex(const Layout& l, int x, int y) {
   x = (x + l.turn) % W;
+  // The board's fixed row shift: down on the display whatever the corner; the bottom rows wrap to the top.
+  y = (y + RING_LAYOUT_SHIFT) % H;
   if (l.corner == TOP_RIGHT || l.corner == BOTTOM_RIGHT) x = W - 1 - x;
   if (l.corner == BOTTOM_LEFT || l.corner == BOTTOM_RIGHT) y = H - 1 - y;
   if (l.byRows) return y * W + ((l.zigzag && (y & 1)) ? W - 1 - x : x);

@@ -38,3 +38,6 @@
 #ifndef RING_LAYOUT_ROWS
 #define RING_LAYOUT_ROWS 0    // lines run across instead of up and down
 #endif
+#ifndef RING_LAYOUT_SHIFT
+#define RING_LAYOUT_SHIFT 0   // moves the whole picture down this many rows; rows pushed past the bottom wrap to the top
+#endif

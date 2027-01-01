@@ -16,10 +16,12 @@ class Test : public Mode {
       strip.text("F", ring::hex(0xffffff));
     }
     int left = ring::FRONT - strip.n / 2;
+    // The pattern is placed on display rows, so undo the board's row shift that the mapping adds.
+    auto row = [](int y) { return (y - RING_LAYOUT_SHIFT + ring::H) % ring::H; };
     for (int i = 0; i < strip.n; i++) {
-      f.canvas.set(left + i, 0, ring::hex(0x00ff00));
+      f.canvas.set(left + i, row(0), ring::hex(0x00ff00));
       for (int y = 0; y < 7; y++)
-        if (strip.bits[i] >> y & 1) f.canvas.set(left + i, y + 1, strip.color[i]);
+        if (strip.bits[i] >> y & 1) f.canvas.set(left + i, row(y + 1), strip.color[i]);
     }
   }
   String describe() const override { return "Showing the pixel test"; }
