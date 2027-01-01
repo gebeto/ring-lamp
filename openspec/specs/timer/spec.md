@@ -40,7 +40,7 @@ The time left SHALL be shown as still text: front and back on a ring, once and c
 - **THEN** `43` is shown in red
 
 ### Requirement: Progress bar
-While the timer runs, the bottom row SHALL show a bar in the same color as the number. The last lit pixel SHALL fade as the bar shrinks. On the ring, the bar SHALL be 16 pixels long, starting at column 8 and repeated starting at column 24. On a flat display, there SHALL be one bar across the full width, starting at column 0. While more than 60 seconds remain, the bar SHALL show the part of the total time that is left. In the last minute, it SHALL show the part of 60 seconds that is left.
+While the timer runs, the top row SHALL show a bar in the same color as the number, above it. The last lit pixel SHALL fade as the bar shrinks. On the ring, the bar SHALL be 16 pixels long, starting at column 8 and repeated starting at column 24. On a flat display, there SHALL be one bar across the full width, starting at column 0. While more than 60 seconds remain, the bar SHALL show the part of the total time that is left. In the last minute, it SHALL show the part of 60 seconds that is left.
 
 #### Scenario: Halfway
 - **WHEN** half of a 20-minute timer is left on the ring
@@ -52,14 +52,18 @@ While the timer runs, the bottom row SHALL show a bar in the same color as the n
 
 #### Scenario: Halfway on the matrix
 - **WHEN** half of a 20-minute timer is left on the 8-column matrix
-- **THEN** the 4 leftmost pixels of the bottom row are lit, and there is no second bar
+- **THEN** the 4 leftmost pixels of the top row are lit, and there is no second bar
+
+#### Scenario: Bar above the number
+- **WHEN** a timer is running on the ring
+- **THEN** the bar lights on row 0 and the number on rows 1–7
 
 ### Requirement: DONE signal
-When the countdown reaches zero, the lamp SHALL show `DONE` scrolling in green, with the bottom row pulsing green. After 60 seconds, it SHALL return to the remembered view.
+When the countdown reaches zero, the lamp SHALL show `DONE` scrolling in green, with the top row pulsing green above it. After 60 seconds, it SHALL return to the remembered view.
 
 #### Scenario: Timer ends
 - **WHEN** the countdown reaches zero
-- **THEN** `DONE` scrolls in green for 60 seconds, and then the remembered view comes back
+- **THEN** `DONE` scrolls in green for 60 seconds, with the top row pulsing green, and then the remembered view comes back
 
 ### Requirement: Timer presets on the page
 The control page SHALL offer timer buttons for 5, 10, 15, 25, 45 and 60 minutes, plus a Stop button. While a timer runs, the status text SHALL read `Timer: N min left`. When it ends, the status text SHALL read `Timer done`.
@@ -69,7 +73,7 @@ The control page SHALL offer timer buttons for 5, 10, 15, 25, 45 and 60 minutes,
 - **THEN** a 15-minute countdown starts
 
 ### Requirement: Narrow digits when the number does not fit
-When the time left drawn in the normal font is wider than the display, it SHALL be drawn in narrow digits instead: each digit 3 columns wide and 7 rows high, on rows 0–6, with one blank column between digits. Every number from 1 to 99 SHALL then fit within 7 columns.
+When the time left drawn in the normal font is wider than the display, it SHALL be drawn in narrow digits instead: each digit 3 columns wide and 7 rows high, on rows 1–7, with one blank column between digits. Every number from 1 to 99 SHALL then fit within 7 columns.
 
 #### Scenario: Two digits on the matrix
 - **WHEN** 25 minutes remain on the 8-column matrix

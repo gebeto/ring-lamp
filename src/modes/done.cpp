@@ -1,5 +1,5 @@
 // After a timer: DONE for a minute, then back to what was showing before the timer.
-// DONE arrives at the seam and runs out at it. Its pulsing row fades in and out.
+// DONE arrives at the seam and runs out at it. Its pulsing row above it fades in and out.
 #include "modes.h"
 #include "ring/text.h"
 #include "settings.h"
@@ -42,7 +42,7 @@ class Done : public Mode {
     line = target > line ? (line + step < target ? line + step : target) : (line - step > target ? line - step : target);
     ring::Scrolled s = at(f.now);
     ring::scroll(f.canvas, strip, s.step, s.part, 1, 0, leaving ? feedEnd : ring::FED_TO_ANY);
-    f.canvas.row(7, ring::scale(GREEN, ring::swell(f.age) * line));
+    f.canvas.row(ring::LINE_ROW, ring::scale(GREEN, ring::swell(f.age) * line));
   }
   String describe() const override { return "Timer done"; }
   bool transient() const override { return true; }

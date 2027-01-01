@@ -10,7 +10,7 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 ## Features
 
 - **Ticker**: the local time, the date, the current weather and your own message on one scrolling line. See [ticker](openspec/specs/ticker/spec.md).
-- **Sign**: a colored desk sign with a matching underline. Presets are On air, Meeting, Busy, Focus, Back soon and Free, or you can set any text and color. It can scroll, stay still or pulse. See [sign](openspec/specs/sign/spec.md).
+- **Sign**: a colored desk sign with a matching line above the text. Presets are On air, Meeting, Busy, Focus, Back soon and Free, or you can set any text and color. It can scroll, stay still or pulse. See [sign](openspec/specs/sign/spec.md).
 - **Timer**: a countdown from 1 to 99 minutes with a progress bar. It shows `DONE` at the end, then returns to what was showing before. See [timer](openspec/specs/timer/spec.md).
 - **Lamp** (what the lamp starts on, with the campfire): ambient effects, namely campfire, calm fire, wild blaze, rainbow, plasma, lava lamp, aurora, police light, warm white and any solid color. See [lamp-effects](openspec/specs/lamp-effects/spec.md).
 - **Test pattern**: helps you match the firmware to how your panel is wired. See [panel-layout](openspec/specs/panel-layout/spec.md).
@@ -32,7 +32,7 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 
 ### Other board: Waveshare ESP32-S3-Matrix
 
-The same firmware also builds for the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/wiki/ESP32-S3-Matrix), an ESP32-S3 board with an 8x8 WS2812B matrix on it. It needs no other parts and no wiring: plug it into USB-C. On the flat 8x8, still text and the timer are drawn once, centered, text that is wider than 8 columns scrolls, the timer uses narrow digits for two-digit numbers, and the test pattern shows `F` instead of `ABC`. The picture is moved down one row so the 7-row text sits centered, and the bottom row (the sign underline, the timer bar) shows at the top; the test pattern is not moved. `RING_LAYOUT_SHIFT` in the board profile sets this. Its board profile (size, data pin, color order, power limits and pixel layout) is in the `waveshare-esp32-s3-matrix` section of [platformio.ini](platformio.ini).
+The same firmware also builds for the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/wiki/ESP32-S3-Matrix), an ESP32-S3 board with an 8x8 WS2812B matrix on it. It needs no other parts and no wiring: plug it into USB-C. On the flat 8x8, still text and the timer are drawn once, centered, text that is wider than 8 columns scrolls, the timer uses narrow digits for two-digit numbers, and the test pattern shows `F` instead of `ABC`. Its board profile (size, data pin, color order, power limits and pixel layout) is in the `waveshare-esp32-s3-matrix` section of [platformio.ini](platformio.ini).
 
 ## Wiring
 

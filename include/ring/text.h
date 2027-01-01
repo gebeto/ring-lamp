@@ -11,6 +11,9 @@
 namespace ring {
 
 const int GAP = 3;  // empty columns between the end of a text and its start
+// Text is 7 rows high and sits on the bottom 7 rows. The row above it is for a view's line: the sign's line, the
+// timer's bar, DONE's pulsing row.
+const int TEXT_TOP = 1, LINE_ROW = 0;
 
 // The text goes round without end. A text longer than the ring changes at the seam, at the back.
 inline int loopLength(int textColumns) { return textColumns + GAP < W ? W : textColumns + GAP; }
@@ -35,7 +38,7 @@ inline void scroll(Canvas& c, const Strip& s, long step, float part = 0, float k
     uint8_t next = j < s.n && p + 1 >= from && p + 1 < to ? s.bits[j] : 0;
     for (int y = 0; y < 7; y++) {
       bool a = here >> y & 1, b = next >> y & 1;
-      if (a || b) c.set(x, y, scale(mix(a ? s.color[i] : dark, b ? s.color[j] : dark, part), k));
+      if (a || b) c.set(x, TEXT_TOP + y, scale(mix(a ? s.color[i] : dark, b ? s.color[j] : dark, part), k));
     }
   }
 }
@@ -61,7 +64,7 @@ inline void still(Canvas& c, const Strip& s, float k = 1) {
     int left = (copy ? 0 : FRONT) - s.n / 2;
     for (int i = 0; i < s.n; i++)
       for (int y = 0; y < 7; y++)
-        if (s.bits[i] >> y & 1) c.set(left + i, y, scale(s.color[i], k));
+        if (s.bits[i] >> y & 1) c.set(left + i, TEXT_TOP + y, scale(s.color[i], k));
   }
 }
 // About as many columns as can be read from one side, and no more than the display is wide.

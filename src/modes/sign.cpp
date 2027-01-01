@@ -1,4 +1,4 @@
-// A word or short message, scrolling, steady or pulsing, with a line under it.
+// A word or short message, scrolling, steady or pulsing, with a line above it.
 // Scrolling text arrives at the seam and runs out at it, and its line fades. Still text slides up and down with its
 // line. A new sign over a sign does both at once, so the sign keeps two: the current one and the one leaving.
 #include "modes.h"
@@ -51,12 +51,12 @@ class Sign : public Mode {
       float k = fx == ring::FX_PULSE ? ring::swell(now - start) : 1;
       if (still()) {
         ring::still(c, strip, k);
-        c.row(7, ring::scale(color, 0.6f * k));
+        c.row(ring::LINE_ROW, ring::scale(color, 0.6f * k));
         ring::slide(c, (1 - level) * ring::H);
       } else {
         ring::Scrolled s = at(now);
         ring::scroll(c, strip, s.step, s.part, k, 0, leaving ? feedEnd : ring::FED_TO_ANY);
-        c.row(7, ring::scale(color, 0.6f * k * level));
+        c.row(ring::LINE_ROW, ring::scale(color, 0.6f * k * level));
       }
     }
   };

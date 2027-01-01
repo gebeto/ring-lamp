@@ -33,7 +33,7 @@ The front SHALL be the line at the middle of the canvas, between columns W/2-1 a
 - **THEN** it covers columns 1 to 6
 
 ### Requirement: Text font
-Text SHALL be drawn in a 5x7 font for the printable ASCII characters (32–126), using rows 0–6, with one blank column between characters. Blank columns at the sides of each glyph SHALL be trimmed. A space SHALL be one column wide. The UTF-8 degree sign (°) SHALL have its own 3-column glyph. Any other character SHALL be drawn as `?`.
+Text SHALL be drawn in a 5x7 font for the printable ASCII characters (32–126), using rows 1–7, with one blank column between characters. Row 0 SHALL be left for the line that a view draws above its text. Blank columns at the sides of each glyph SHALL be trimmed. A space SHALL be one column wide. The UTF-8 degree sign (°) SHALL have its own 3-column glyph. Any other character SHALL be drawn as `?`.
 
 #### Scenario: Unsupported character
 - **WHEN** the text contains `é`
@@ -42,6 +42,14 @@ Text SHALL be drawn in a 5x7 font for the printable ASCII characters (32–126),
 #### Scenario: Degree sign
 - **WHEN** the text is `21°C`
 - **THEN** the degree sign is drawn as a small 3-column circle between `1` and `C`
+
+#### Scenario: Text below the top row
+- **WHEN** the ticker scrolls on the ring
+- **THEN** its letters light only on rows 1–7, and row 0 stays dark
+
+#### Scenario: Same rows on both boards
+- **WHEN** the same text is shown on the ring and on the matrix
+- **THEN** on both it lights on display rows 1–7
 
 ### Requirement: Text length cap
 A single line of drawn text SHALL hold at most 1200 columns. Columns past that limit SHALL be dropped silently.
@@ -113,12 +121,12 @@ When scrolling text leaves and other scrolling text arrives, the arriving text S
 - **THEN** the sign's first column comes in at the seam 3 columns behind the ticker's last fed column, and follows it round
 
 ### Requirement: Still text slides vertically
-Still text SHALL appear by sliding up from below the bottom row into place, and SHALL leave by sliding down out of the bottom row. Every copy of it (front and back on a ring, the single copy on a flat display) and any line on the bottom row that belongs to it SHALL move together. The slide SHALL move by fractions of a row, blending between rows, so that it has no visible steps.
+Still text SHALL appear by sliding up from below the bottom row into place, and SHALL leave by sliding down out of the bottom row. Every copy of it (front and back on a ring, the single copy on a flat display) and any line on the top row that belongs to it SHALL move together. The slide SHALL move by fractions of a row, blending between rows, so that it has no visible steps.
 
 #### Scenario: Still sign arrives
 - **WHEN** `ON` is shown with the steady effect on the ring
-- **THEN** both copies of `ON` and the underline rise from the bottom into place together
+- **THEN** both copies of `ON` and the line above them rise from the bottom into place together, the line coming into view first
 
 #### Scenario: Countdown leaves
 - **WHEN** a running timer is stopped
-- **THEN** the number and its bar slide down out of the bottom of the display
+- **THEN** the number and its bar slide down out of the bottom of the display, the bar going out last

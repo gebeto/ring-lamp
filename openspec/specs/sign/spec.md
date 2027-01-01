@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the desk-sign view: a short colored text such as ON AIR or BUSY, drawn with a matching underline, that scrolls, stands still or pulses until another view replaces it.
+Defines the desk-sign view: a short colored text such as ON AIR or BUSY, drawn with a matching line above the text, that scrolls, stands still or pulses until another view replaces it.
 
 ## Requirements
 
@@ -48,18 +48,18 @@ With the `steady` or `pulse` effect, a sign SHALL stand still if it is no wider 
 - **THEN** it stands still once, centered, and pulses
 
 ### Requirement: Pulse
-With the `pulse` effect, the text and the underline SHALL swell in brightness between about 35% and 100%, once every 3 seconds.
+With the `pulse` effect, the text and the top line SHALL swell in brightness between about 35% and 100%, once every 3 seconds.
 
 #### Scenario: Pulsing sign
 - **WHEN** a sign is shown with the pulse effect
 - **THEN** its brightness rises and falls smoothly with a 3-second period
 
-### Requirement: Sign underline
-While a sign is showing, the bottom row (row 7) SHALL be lit all the way round in the sign's color, at 60% brightness. With the pulse effect, the underline SHALL also pulse.
+### Requirement: Sign top line
+While a sign is showing, the top row (row 0) SHALL be lit all the way round in the sign's color, at 60% brightness, above the text. With the pulse effect, the top line SHALL also pulse.
 
 #### Scenario: Underline color
 - **WHEN** a red sign is showing
-- **THEN** the whole bottom row glows red at 60%
+- **THEN** the whole top row glows red at 60%, and the bottom row lights only where the letters reach it
 
 ### Requirement: Scrolling signs start from the beginning
 A scrolling sign SHALL start from its first column at the moment it is shown: the ring starts with none of the sign's text lit, and its first column comes in at the seam. When a new sign replaces a scrolling sign, the old text SHALL scroll out at the seam and the new text SHALL follow it in from its first column.
@@ -79,13 +79,13 @@ The control page SHALL offer these preset signs, all with the scroll effect: On 
 - **WHEN** the user presses the Focus button
 - **THEN** `FOCUS` scrolls in purple (#7800ff)
 
-### Requirement: Underline during transitions
-A still sign's underline SHALL slide with its text. A scrolling sign's underline SHALL fade in over about 0.4 seconds when the sign arrives, and fade out over about 0.4 seconds when the sign starts to leave, while the text keeps scrolling out. When one sign replaces another, the two underlines SHALL cross-fade.
+### Requirement: Top line during transitions
+A still sign's top line SHALL slide with its text. A scrolling sign's top line SHALL fade in over about 0.4 seconds when the sign arrives, and fade out over about 0.4 seconds when the sign starts to leave, while the text keeps scrolling out. When one sign replaces another, the two top lines SHALL cross-fade.
 
 #### Scenario: Scrolling sign arrives
 - **WHEN** a scrolling red sign is requested
-- **THEN** the whole bottom row fades up to red at 60% within about 0.4 seconds, while the text is still coming in
+- **THEN** the whole top row fades up to red at 60% within about 0.4 seconds, while the text is still coming in
 
 #### Scenario: Red sign replaced by green sign
 - **WHEN** a scrolling red sign is replaced by a scrolling green sign
-- **THEN** the underline changes from red to green over about 0.4 seconds
+- **THEN** the top line changes from red to green over about 0.4 seconds
