@@ -53,7 +53,7 @@ function show(s){$("now").textContent=s.now;$("net").hidden=s.online;
 function add(box,name,url,color){const b=document.createElement("button");if(color){const i=document.createElement("i");i.style.background="#"+color;b.append(i)}b.append(name);b.onclick=()=>go(url);$(box).append(b)}
 signs.forEach(([n,t,c])=>add("signs",n,"/api/sign?"+q({text:t,color:c,fx:"scroll"}),c));
 [5,10,15,25,45,60].forEach(m=>add("timers",m,"/api/timer?min="+m));add("timers","Stop","/api/timer?min=0");
-[["Campfire","fire"],["Calm fire","calm"],["Wild blaze","blaze"],["Rainbow","rainbow"],["Plasma","plasma"],["Lava lamp","lava"],["Warm white","warm"]].forEach(([n,e])=>add("lamps",n,"/api/lamp?effect="+e));
+[["Campfire","fire"],["Calm fire","calm"],["Wild blaze","blaze"],["Rainbow","rainbow"],["Plasma","plasma"],["Lava lamp","lava"],["Aurora","aurora"],["Police","police"],["Warm white","warm"]].forEach(([n,e])=>add("lamps",n,"/api/lamp?effect="+e));
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 const on=(f,h)=>$(f).addEventListener("submit",e=>{e.preventDefault();h()});
 on("msg",()=>go("/api/set?"+q({text:$("text").value})));

@@ -1,4 +1,4 @@
-// The ring as a lamp: fires, rainbow, plasma, lava lamp, warm white or a chosen color.
+// The ring as a lamp: fires, rainbow, plasma, lava lamp, aurora, police light, warm white or a chosen color.
 // An effect slides up into place when it arrives and down out of the bottom when it leaves. Switching from one effect
 // to another does both at once, so the lamp keeps two effects: the current one and the one leaving.
 #include "modes.h"
@@ -39,7 +39,7 @@ class Lamp : public Mode {
   const char* route() const override { return "/api/lamp"; }
   bool configure(const Args& args) override {
     String e = args.get("effect");
-    ring::Effect effect = e == "fire" ? ring::FIRE : e == "calm" ? ring::CALM : e == "blaze" ? ring::BLAZE : e == "rainbow" ? ring::RAINBOW : e == "plasma" ? ring::PLASMA : e == "lava" ? ring::LAVA : e == "solid" ? ring::SOLID : ring::WARM;
+    ring::Effect effect = e == "fire" ? ring::FIRE : e == "calm" ? ring::CALM : e == "blaze" ? ring::BLAZE : e == "rainbow" ? ring::RAINBOW : e == "plasma" ? ring::PLASMA : e == "lava" ? ring::LAVA : e == "aurora" ? ring::AURORA : e == "police" ? ring::POLICE : e == "solid" ? ring::SOLID : ring::WARM;
     ring::RGB color = parseColor(args.get("color"), ring::hex(0xff8a2a));
     State& s = states[cur];
     bool same = s.effect == effect && (effect != ring::SOLID || (s.color.r == color.r && s.color.g == color.g && s.color.b == color.b));

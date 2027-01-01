@@ -12,7 +12,7 @@ RingLamp is a 32x8 WS2812B LED panel rolled into a ring and driven by an ESP32-C
 - **Ticker**: the local time, the date, the current weather and your own message on one scrolling line. See [ticker](openspec/specs/ticker/spec.md).
 - **Sign**: a colored desk sign with a matching underline. Presets are On air, Meeting, Busy, Focus, Back soon and Free, or you can set any text and color. It can scroll, stay still or pulse. See [sign](openspec/specs/sign/spec.md).
 - **Timer**: a countdown from 1 to 99 minutes with a progress bar. It shows `DONE` at the end, then returns to what was showing before. See [timer](openspec/specs/timer/spec.md).
-- **Lamp** (what the lamp starts on, with the campfire): ambient effects, namely campfire, calm fire, wild blaze, rainbow, plasma, lava lamp, warm white and any solid color. See [lamp-effects](openspec/specs/lamp-effects/spec.md).
+- **Lamp** (what the lamp starts on, with the campfire): ambient effects, namely campfire, calm fire, wild blaze, rainbow, plasma, lava lamp, aurora, police light, warm white and any solid color. See [lamp-effects](openspec/specs/lamp-effects/spec.md).
 - **Test pattern**: helps you match the firmware to how your panel is wired. See [panel-layout](openspec/specs/panel-layout/spec.md).
 - **Web page**: works on a phone, follows your light or dark theme, and is served by the lamp itself.
 - **HTTP API**: for scripts and home automation.
@@ -128,7 +128,7 @@ The control page has buttons for each view:
 - **Ticker**: the scrolling time, date and weather line. Its message field takes up to 120 characters.
 - **Signs**: the presets, plus custom text (up to 60 characters) with a color picker.
 - **Timer**: 5, 10, 15, 25, 45 and 60 minutes, and Stop.
-- **Lamp**: Campfire, Calm fire, Wild blaze, Rainbow, Plasma, Lava lamp, Warm white, and a color picker with **Use this color**.
+- **Lamp**: Campfire, Calm fire, Wild blaze, Rainbow, Plasma, Lava lamp, Aurora, Police, Warm white, and a color picker with **Use this color**.
 
 The status line at the top shows what the lamp is doing, and it is updated every 5 seconds.
 
@@ -156,7 +156,7 @@ Every endpoint takes a plain GET request with query parameters and replies with 
 | `/api/ticker` | Shows the ticker |
 | `/api/sign?text=&color=&fx=` | Shows a sign. `color` is 6-digit hex without `#`, red by default. `fx` is `scroll` (default), `steady` or `pulse` |
 | `/api/timer?min=` | Starts a timer of 1–99 minutes. `0` stops it |
-| `/api/lamp?effect=&color=` | Shows a lamp effect: `fire`, `calm`, `blaze`, `rainbow`, `plasma`, `lava`, `warm` or `solid` (with `color`) |
+| `/api/lamp?effect=&color=` | Shows a lamp effect: `fire`, `calm`, `blaze`, `rainbow`, `plasma`, `lava`, `aurora`, `police`, `warm` or `solid` (with `color`) |
 | `/api/test` | Shows the pixel test pattern |
 | `/api/set?...` | Changes settings: any of `text`, `city`, `units` (`c`/`f`), `bright`, `nb`, `nf`, `nt`, `ma`, `speed`, `fire`, `corner`, `turn`, `zig`, `rows` |
 | `/api/scan` | Returns nearby Wi-Fi network names as a JSON array |
@@ -249,7 +249,7 @@ The lamp's behavior is written down as [OpenSpec](https://github.com/Fission-AI/
 | Capability | Covers |
 |---|---|
 | [brightness-power](openspec/specs/brightness-power/spec.md) | Brightness, night dimming, current cap, frame rate |
-| [lamp-effects](openspec/specs/lamp-effects/spec.md) | Fire, rainbow, plasma, lava lamp, warm and solid |
+| [lamp-effects](openspec/specs/lamp-effects/spec.md) | Fire, rainbow, plasma, lava lamp, aurora, police light, warm and solid |
 | [panel-layout](openspec/specs/panel-layout/spec.md) | Pixel mapping and the test pattern |
 | [ring-display](openspec/specs/ring-display/spec.md) | The 32x8 ring canvas, font and scrolling |
 | [settings-persistence](openspec/specs/settings-persistence/spec.md) | What is saved, defaults and ranges |

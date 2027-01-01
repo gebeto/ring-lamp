@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Defines the lamp's ambient lighting: three fire simulations, rainbow, plasma, a lava lamp, warm white and a single color, plus how the fire intensity setting changes the fires.
+Defines the lamp's ambient lighting: three fire simulations, rainbow, plasma, a lava lamp, an aurora, a police light, warm white and a single color, plus how the fire intensity setting changes the fires.
 
 ## Requirements
 
 ### Requirement: Choosing an effect
-The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire), `calm` (calm fire), `blaze` (wild blaze), `rainbow`, `plasma`, `lava` (lava lamp), `warm` or `solid`. An unknown or missing effect SHALL select `warm`.
+The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire), `calm` (calm fire), `blaze` (wild blaze), `rainbow`, `plasma`, `lava` (lava lamp), `aurora`, `police`, `warm` or `solid`. An unknown or missing effect SHALL select `warm`.
 
 #### Scenario: Unknown effect
 - **WHEN** lamp mode is requested with effect `disco`
@@ -16,6 +16,14 @@ The lamp SHALL switch to lamp mode with one of these effects: `fire` (campfire),
 #### Scenario: Lava lamp selected
 - **WHEN** lamp mode is requested with effect `lava`
 - **THEN** the ring shows the lava lamp effect
+
+#### Scenario: Aurora selected
+- **WHEN** lamp mode is requested with effect `aurora`
+- **THEN** the ring shows the aurora effect
+
+#### Scenario: Police selected
+- **WHEN** lamp mode is requested with effect `police`
+- **THEN** the ring shows the police light effect
 
 ### Requirement: Fire effects
 The three fire effects SHALL draw flames that rise from the bottom of the ring all the way round, with a glowing base that never goes out. Flame tongues SHALL change height and drift, gusts SHALL lean the flames sideways and push them round the ring, and sparks SHALL rise and fade. Fire colors SHALL run from dark red through orange to a bright yellow-orange, and SHALL never reach white.
@@ -116,7 +124,7 @@ The warm effect SHALL light every pixel #ff8a2a. The solid effect SHALL light ev
 - **THEN** every pixel shows #3060ff, before brightness and the current limit are applied
 
 ### Requirement: Lamp controls on the page
-The control page SHALL offer buttons for Campfire, Calm fire, Wild blaze, Rainbow, Plasma, Lava lamp and Warm white. It SHALL also offer a color picker with a "Use this color" button for solid, a brightness slider (5–255) and a fire intensity slider (0–100). A slider SHALL send its value about 120 ms after the user stops moving it.
+The control page SHALL offer buttons for Campfire, Calm fire, Wild blaze, Rainbow, Plasma, Lava lamp, Aurora, Police and Warm white. It SHALL also offer a color picker with a "Use this color" button for solid, a brightness slider (5–255) and a fire intensity slider (0–100). A slider SHALL send its value about 120 ms after the user stops moving it.
 
 #### Scenario: Moving the brightness slider
 - **WHEN** the user drags the brightness slider and lets go
@@ -125,6 +133,14 @@ The control page SHALL offer buttons for Campfire, Calm fire, Wild blaze, Rainbo
 #### Scenario: Lava lamp button
 - **WHEN** the user presses the Lava lamp button
 - **THEN** the lamp switches to the lava lamp effect
+
+#### Scenario: Aurora button
+- **WHEN** the user presses the Aurora button
+- **THEN** the lamp switches to the aurora effect
+
+#### Scenario: Police button
+- **WHEN** the user presses the Police button
+- **THEN** the lamp switches to the police light effect
 
 ### Requirement: Campfire at start-up
 When the lamp starts with a saved Wi-Fi network, it SHALL show lamp mode with the campfire effect, exactly as if `/api/lamp?effect=fire` had been requested. The campfire SHALL use the saved brightness and fire intensity. The effect that was showing before the restart SHALL NOT be restored.
@@ -177,3 +193,129 @@ Switching from one lamp effect to another SHALL slide the old effect down while 
 #### Scenario: New solid color
 - **WHEN** solid `3060ff` is showing and solid `ff0000` is requested
 - **THEN** the blue slides down while the red slides up
+
+### Requirement: Aurora curtains on a dark sky
+The aurora effect SHALL show soft curtains of light on a dark sky. Pixels away from any curtain SHALL be fully off. Each curtain SHALL be brightest along its lower edge and fade out toward its top, and its lower edge SHALL ripple up and down along the curtain instead of lying flat. There SHALL be gaps of dark sky between curtains.
+
+#### Scenario: Dark sky between curtains
+- **WHEN** the aurora effect is showing
+- **THEN** some columns are fully off, between the lit curtains
+
+#### Scenario: Bright lower edge
+- **WHEN** a lit column is looked at from bottom to top
+- **THEN** its brightest pixel is near the curtain's lower edge and the pixels above it get dimmer toward the top
+
+#### Scenario: Wavy lower edge
+- **WHEN** one curtain is looked at across its width
+- **THEN** its lower edge is higher in some columns than in others
+
+### Requirement: Aurora colors
+Aurora colors SHALL run from green at a curtain's lower edge through teal to violet toward its top. Green SHALL be the strongest color overall. The effect SHALL never show white, and SHALL never show warm colors (red, orange or yellow) on their own.
+
+#### Scenario: Green edge, violet top
+- **WHEN** a tall curtain is showing
+- **THEN** its lower edge is green and its top is violet, with teal between
+
+#### Scenario: Never white
+- **WHEN** the aurora is at its brightest
+- **THEN** no pixel is white: at least one color channel stays well below the brightest one
+
+### Requirement: Aurora motion
+The curtains SHALL drift slowly round the ring and change slowly in height, brightness and shape, so the picture never repeats in an obvious loop. Faint vertical rays SHALL shimmer along the curtains, faster than the curtains move but never as a flicker between frames. Every change SHALL be smooth, with no jumps.
+
+#### Scenario: Slow drift
+- **WHEN** the aurora is watched for 10 seconds
+- **THEN** the curtains have moved round the ring by a few columns and have changed shape, without any sudden jump
+
+#### Scenario: Rays shimmer
+- **WHEN** one curtain is watched for a few seconds
+- **THEN** thin vertical streaks of slightly brighter and dimmer light move along it
+
+#### Scenario: Clean edges
+- **WHEN** the edge of a curtain moves slowly across a pixel
+- **THEN** that pixel fades smoothly to fully off, without lingering at a faint level or flickering on and off
+
+#### Scenario: Resume without a jump
+- **WHEN** drawing pauses for longer than 0.1 s
+- **THEN** the aurora carries on as if only 0.1 s had passed
+
+### Requirement: Aurora is seamless round the ring
+On the ring, the aurora SHALL join up round the ring with no visible seam: curtains and rays SHALL cross between columns 31 and 0 with no step or cut.
+
+#### Scenario: Curtain crosses the seam
+- **WHEN** a curtain drifts across from column 31 to column 0
+- **THEN** it moves across with no visible step or cut
+
+### Requirement: Aurora cost and settings
+The fire intensity setting SHALL NOT affect the aurora. Drawing an aurora frame SHALL take well under the 16 ms frame interval on both boards, so the lamp holds about 60 frames a second.
+
+#### Scenario: Fire intensity has no effect
+- **WHEN** the fire intensity setting is changed while the aurora is showing
+- **THEN** the aurora looks and moves the same
+
+#### Scenario: Keeps the frame rate
+- **WHEN** the aurora effect is drawn on the ring
+- **THEN** drawing a frame takes well under 16 ms, so the lamp holds about 60 frames a second
+
+### Requirement: Police light bar
+The police effect SHALL light a bar across the top two rows: one half of the columns blue (#0000ff) and the other half red (#ff0000). Under the half that is lit, the row below the bar SHALL glow faintly in the same color, at well under half the bar's brightness. Every row below that SHALL be fully off. No pixel SHALL ever mix red and blue into purple, except within the one column at each border.
+
+#### Scenario: Bar on top
+- **WHEN** the police effect is showing and both halves are lit
+- **THEN** rows 0 and 1 are half blue and half red, row 2 glows dimly in the color above it, and rows 3 to 7 are fully off
+
+#### Scenario: Only red and blue
+- **WHEN** any column away from a border is looked at
+- **THEN** its lit pixels are pure red or pure blue, never white or purple
+
+### Requirement: Police light spins
+The two halves SHALL spin round the ring together at about 1.5 turns a second, always in the same direction, with the halves staying opposite each other. Each border between red and blue SHALL move smoothly: the border column SHALL blend between the two colors by how far the border has crossed it, so the spin shows no steps. On the ring, the halves SHALL cross between columns 31 and 0 with no step or cut.
+
+#### Scenario: Fast spin
+- **WHEN** the police effect is watched for 2 seconds
+- **THEN** each color has gone round the ring about three times
+
+#### Scenario: Smooth border
+- **WHEN** a border is halfway across a column
+- **THEN** that column shows about half of each color's brightness, not a jump from one color to the other
+
+#### Scenario: Seamless round the ring
+- **WHEN** a half crosses from column 31 to column 0
+- **THEN** it moves across with no visible step or cut
+
+### Requirement: Police light strobes
+While spinning, the halves SHALL flash in alternating double flashes: the red half flashes twice, then the blue half flashes twice, then a short dark gap, and then the pattern repeats. It SHALL repeat about every 0.6 seconds. The half that is not flashing SHALL be dark. Each flash SHALL switch fully on and fully off, with no slow fade.
+
+#### Scenario: Alternating double flashes
+- **WHEN** the police effect is watched for one second
+- **THEN** red flashes twice, then blue flashes twice, with a short dark pause, and the pattern starts again
+
+#### Scenario: One color at a time
+- **WHEN** the red half is flashing
+- **THEN** the blue half is dark, and the other way round
+
+#### Scenario: Spin continues through the flashes
+- **WHEN** the red half flashes, then blue, then red again
+- **THEN** each flash appears further round the ring than the last, as the bar keeps spinning while dark
+
+### Requirement: Police light on a flat panel
+On a flat panel, the police effect SHALL draw the same bar over the panel's width: half the columns blue and half red. Instead of spinning round, the halves SHALL scroll sideways at the same angular speed, wrapping from one side edge to the other.
+
+#### Scenario: Matrix board
+- **WHEN** the police effect is showing on the 8x8 matrix
+- **THEN** the top two rows show 4 columns of blue and 4 of red, which scroll sideways and wrap from one edge to the other, flashing in the same pattern as on the ring
+
+### Requirement: Police light cost and settings
+The fire intensity setting and the solid color SHALL NOT affect the police effect. Drawing a police frame SHALL take well under the 16 ms frame interval on both boards, so the lamp holds about 60 frames a second. After drawing pauses, the spin and strobe SHALL carry on as if only 0.1 s had passed.
+
+#### Scenario: Fire intensity has no effect
+- **WHEN** the fire intensity setting is changed while the police effect is showing
+- **THEN** the police effect looks and moves the same
+
+#### Scenario: Keeps the frame rate
+- **WHEN** the police effect is drawn on the ring
+- **THEN** drawing a frame takes well under 16 ms, so the lamp holds about 60 frames a second
+
+#### Scenario: Slides with the bar
+- **WHEN** the police effect slides in from the ticker
+- **THEN** the flashing, spinning bar rises from the bottom row to the top two rows, and keeps spinning and flashing during the slide

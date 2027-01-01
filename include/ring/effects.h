@@ -1,4 +1,4 @@
-// Lamp effects: fires, rainbow, plasma, lava lamp and plain colors.
+// Lamp effects: fires, rainbow, plasma, lava lamp, aurora, police light and plain colors.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -8,7 +8,7 @@
 
 namespace ring {
 
-enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6, LAVA = 7 };
+enum Effect { FIRE = 0, RAINBOW = 1, PLASMA = 2, WARM = 3, SOLID = 4, CALM = 5, BLAZE = 6, LAVA = 7, AURORA = 8, POLICE = 9 };
 
 // How a fire behaves. Heights are in rows, rates are times a second.
 struct FireStyle {
@@ -39,6 +39,31 @@ struct LavaStyle {
 };
 inline constexpr LavaStyle LAVA_STYLE = {2.0f, 3.0f, 0.6f, 0.5f, 3.0f, 1.0f, 3.0f, 1.5f, 2.1f, 1.0f, 1.2f, 0.3f, 0.0f, 0.75f, H - 1.6f};
 
+// How the aurora behaves. Heights are in rows above the bottom row, widths in columns, times in seconds.
+struct AuroraStyle {
+  float edge, ripple;          // a curtain's bright lower edge, and how far it rises and dips along the curtain
+  float reachLow, reachHigh;   // how far a curtain reaches above its edge before it fades out
+  float sway;                  // how much the reach rises and dips along a curtain
+  float widthLow, widthHigh;   // a curtain's half-width; never more than 0.45 of the width, so there is dark sky
+  float strengthLow;           // the dimmest a curtain gets; the brightest is 1
+  float driftLow, driftHigh;   // how fast a curtain drifts round, in columns a second
+  float change;                // average wait before a curtain picks a new width, strength and drift
+  float follow;                // how fast it eases toward them, a second
+  float rays, raySpeed;        // how much the rays dim between them, and how fast they move, in radians a second
+};
+inline constexpr AuroraStyle AURORA_STYLE = {1.2f, 0.45f, 4.0f, 8.5f, 0.8f, 2.5f, 5.5f, 0.45f, 0.15f, 0.5f, 6.0f, 0.35f, 0.55f, 1.3f};
+
+// How the police light behaves. Times are in seconds, from the start of each repeat of the strobe pattern.
+struct PoliceStyle {
+  float turns;   // how fast the halves spin, in turns a second
+  float period;  // the strobe pattern repeats this often
+  float flash;   // how long each flash stays on
+  float again;   // from the start of a flash to the start of the second flash of the pair
+  float blueAt;  // when blue's pair starts; red's starts at 0, and the rest of the period is dark
+  float glow;    // the row under the bar, as a share of the bar's brightness
+};
+inline constexpr PoliceStyle POLICE_STYLE = {1.5f, 0.6f, 0.06f, 0.12f, 0.24f, 0.15f};
+
 struct Effects {
   static const int TONGUES = 6, SPARKS = 6;
   struct Tongue { float x = 0, width = 3, height = 0, target = 0, drift = 0, wait = 0; };
@@ -63,6 +88,21 @@ struct Effects {
   Blob blobs[BLOBS];
   bool lavaLit = false;
   float lavaClock = 0;
+
+  // Aurora: soft curtains of light on a dark sky, bright along a wavy lower edge, fading through teal to violet above.
+  // They drift round the ring and ease toward new widths, strengths, heights and drifts now and then, so the picture never loops.
+  static const int CURTAINS = W >= 24 ? 3 : W >= 12 ? 2 : 1;
+  struct Curtain {
+    float x = 0, width = 3, strength = 1, drift = 0, reach = 4, wait = 0;
+    float wantWidth = 3, wantStrength = 1, wantDrift = 0, wantReach = 4;  // what it eases toward
+  };
+  Curtain curtains[CURTAINS];
+  bool auroraLit = false;
+  float auroraClock = 0;
+
+  // Police light: a red and a blue half on the top two rows, spinning round and strobing in double flashes.
+  // The picture is worked out from this clock alone.
+  float policeClock = 0;
   uint32_t seed = 2463534242u;
   uint32_t last = 0;
   float random() {
@@ -356,12 +396,158 @@ struct Effects {
         c.set(x, y, wax);
       }
   }
+  void aimCurtain(Curtain& k, const AuroraStyle& s) {
+    float most = fminf(s.widthHigh, W * 0.45f), least = fminf(s.widthLow, most);
+    k.wantWidth = least + (most - least) * random();
+    k.wantStrength = s.strengthLow + (1 - s.strengthLow) * random();
+    k.wantDrift = (s.driftLow + (s.driftHigh - s.driftLow) * random()) * (random() < 0.5f ? -1 : 1);
+    k.wantReach = s.reachLow + (s.reachHigh - s.reachLow) * random();
+    k.wait = s.change * (0.6f + 0.8f * random());
+  }
+  void moveAurora(const AuroraStyle& s, float dt) {
+    float ease = fminf(1, s.follow * dt);
+    for (int i = 0; i < CURTAINS; i++) {
+      Curtain& k = curtains[i];
+      if (!auroraLit) {  // fully formed from the first frame, spread round the ring
+        aimCurtain(k, s);
+        k.x = (i + 0.3f + 0.4f * random()) * W / CURTAINS;
+        k.width = k.wantWidth;
+        k.strength = k.wantStrength;
+        k.drift = k.wantDrift;
+        k.reach = k.wantReach;
+        k.wait *= random();  // staggered, so they don't change together
+      }
+      k.wait -= dt;
+      if (k.wait <= 0) aimCurtain(k, s);
+      k.width += (k.wantWidth - k.width) * ease;
+      k.strength += (k.wantStrength - k.strength) * ease;
+      k.drift += (k.wantDrift - k.drift) * ease;  // turning round passes smoothly through standing still
+      k.reach += (k.wantReach - k.reach) * ease;
+      k.x = wrap(k.x + k.drift * dt);
+    }
+    auroraLit = true;
+    auroraClock += dt;
+  }
+  // Aurora color by height in the curtain, 0 at the lower edge to 256 at the top: green, teal, violet. Never white.
+  static RGB auroraColor(int32_t t) {
+    static const RGB stops[3] = {{0x10, 0xff, 0x50}, {0x00, 0xd0, 0x90}, {0x80, 0x10, 0xff}};
+    const int32_t SPLIT = 115;  // teal at 0.45
+    bool low = t < SPLIT;
+    const RGB &a = stops[low ? 0 : 1], &b = stops[low ? 1 : 2];
+    int32_t part = low ? t * 256 / SPLIT : (t - SPLIT) * 256 / (256 - SPLIT);
+    return {(uint8_t)(a.r + ((b.r - a.r) * part >> 8)), (uint8_t)(a.g + ((b.g - a.g) * part >> 8)), (uint8_t)(a.b + ((b.b - a.b) * part >> 8))};
+  }
+  static const uint8_t AURORA_FLOOR = 10;  // dimmest light that is drawn, in its brightest channel
+  // Worked out once a frame for each column in floats, then for each pixel in whole numbers, as the lava is.
+  void aurora(Canvas& c, uint32_t ms) {
+    const AuroraStyle& s = AURORA_STYLE;
+    float dt = (ms - last) / 1000.0f;
+    if (dt > 0.1f) dt = 0.1f;  // after a pause, carry on instead of jumping
+    last = ms;
+    moveAurora(s, dt);
+
+    // Every wave is a whole number of waves round the ring, so there is no seam. The sines of k times each column's
+    // angle are looked up, and moved along by the sum-of-angles rule, so a frame costs only a few sines.
+    static float ksin[8][W], kcos[8][W];
+    static bool tables = false;
+    if (!tables) {
+      for (int k = 0; k < 8; k++)
+        for (int x = 0; x < W; x++) {
+          float a = k * x * 6.2831853f / W;
+          ksin[k][x] = sinf(a);
+          kcos[k][x] = cosf(a);
+        }
+      tables = true;
+    }
+    const bool wide = W >= 24;
+    const int R1 = wide ? 2 : 1, R2 = R1 + 1, RAY1 = wide ? 5 : 2, RAY2 = wide ? 7 : 3;
+    struct Wave { float s, c; };  // amp * sin(phase), amp * cos(phase): the wave at x is sin(k a + phase)
+    auto wave = [](float amp, float phase) { return Wave{amp * sinf(phase), amp * cosf(phase)}; };
+    float t = auroraClock;
+    Wave e1 = wave(0.6f * s.ripple, 0.4f * t), e2 = wave(0.4f * s.ripple, 1 - 0.27f * t);
+    Wave sway = wave(s.sway, 2 + 0.15f * t);
+    Wave r1 = wave(1, s.raySpeed * t), r2 = wave(1, 3 - 0.7f * s.raySpeed * t);
+
+    int32_t glow[W], edge[W], perRow[W];  // glow in 1/256ths, the edge in 1/256ths of a row, 65536 / reach
+    for (int x = 0; x < W; x++) {
+      float g = 0, weight = 0, reach = 0;  // a column shared by two curtains reaches as high as the one that covers it more
+      for (int i = 0; i < CURTAINS; i++) {
+        const Curtain& k = curtains[i];
+        float d = fabsf(x - k.x);
+        if (d > W / 2.0f) d = W - d;  // the short way round
+        float u = d / k.width;
+        if (u >= 1) continue;
+        u = 1 - u * u;
+        u *= u;
+        g += k.strength * u;
+        weight += u;
+        reach += k.reach * u;
+      }
+      if (g > 1) g = 1;
+      reach = weight > 0 ? reach / weight : s.reachLow;
+      float rays = 1 - s.rays * (0.5f + 0.25f * (ksin[RAY1][x] * r1.c + kcos[RAY1][x] * r1.s + ksin[RAY2][x] * r2.c + kcos[RAY2][x] * r2.s));
+      glow[x] = (int32_t)(g * rays * 256);
+      float e = s.edge + ksin[R1][x] * e1.c + kcos[R1][x] * e1.s + ksin[R2][x] * e2.c + kcos[R2][x] * e2.s;
+      edge[x] = (int32_t)(e * 256);
+      perRow[x] = (int32_t)(65536 / fmaxf(1, reach + ksin[R1][x] * sway.c + kcos[R1][x] * sway.s));
+    }
+    const int32_t BELOW = 180;  // the light goes out within 0.7 rows below the edge
+    for (int y = 0; y < H; y++)
+      for (int x = 0; x < W; x++) {
+        int32_t d = (H - 1 - y) * 256 - edge[x], ramp, up;
+        if (glow[x] <= 0 || d <= -BELOW) { c.set(x, y, {0, 0, 0}); continue; }
+        if (d < 0) {
+          int32_t k = (BELOW + d) * 256 / BELOW;
+          ramp = k * k >> 8;
+          up = 0;
+        } else {
+          up = d * perRow[x] >> 16;  // 0 at the edge, 256 at the curtain's top
+          if (up >= 256) { c.set(x, y, {0, 0, 0}); continue; }
+          int32_t r = 256 - up;
+          ramp = r * (102 + (154 * r >> 8)) >> 8;  // brightest at the edge, falling off fast, then slowly
+        }
+        int32_t bright = glow[x] * ramp >> 8;
+        RGB p = auroraColor(up);
+        p = {(uint8_t)(p.r * bright >> 8), (uint8_t)(p.g * bright >> 8), (uint8_t)(p.b * bright >> 8)};
+        uint8_t top = p.r > p.g ? p.r : p.g;
+        if (p.b > top) top = p.b;
+        if (top < AURORA_FLOOR) p = {0, 0, 0};  // edges go out instead of hovering faintly, where the LEDs step and flicker
+        c.set(x, y, p);
+      }
+  }
+  // A flash pair that starts at 0: on, off, on again, off.
+  static bool flashing(const PoliceStyle& s, float t) {
+    return t >= 0 && (t < s.flash || (t >= s.again && t < s.again + s.flash));
+  }
+  void police(Canvas& c, uint32_t ms) {
+    const PoliceStyle& s = POLICE_STYLE;
+    float dt = (ms - last) / 1000.0f;
+    if (dt > 0.1f) dt = 0.1f;  // after a pause, carry on instead of jumping
+    last = ms;
+    policeClock += dt;
+
+    float spin = policeClock * s.turns;
+    float b = (spin - floorf(spin)) * W;  // the border where blue starts; blue runs W/2 columns on from it
+    float step = fmodf(policeClock, s.period);
+    bool redOn = flashing(s, step), blueOn = flashing(s, step - s.blueAt);
+    const float half = W / 2.0f;
+    for (int x = 0; x < W; x++) {
+      // How much of the column [x, x+1) lies in the blue arc, measured round the ring from the border.
+      float d = wrap(x - b);
+      float blue = fmaxf(0, fminf(d + 1, half) - d) + fmaxf(0, d + 1 - W);  // the second part is where the column wraps into the arc
+      float red = 1 - blue;
+      RGB bar = {(uint8_t)(redOn ? 255 * red + 0.5f : 0), 0, (uint8_t)(blueOn ? 255 * blue + 0.5f : 0)};
+      for (int y = 0; y < H; y++) c.set(x, y, y < 2 ? bar : y == 2 ? scale(bar, s.glow) : RGB{0, 0, 0});
+    }
+  }
   void draw(Canvas& c, Effect e, RGB color, uint32_t ms) {
     float t = ms / 1000.0f;
     if (e == FIRE) { fire(c, CAMPFIRE_STYLE, ms); return; }
     if (e == CALM) { fire(c, CALM_STYLE, ms); return; }
     if (e == BLAZE) { fire(c, BLAZE_STYLE, ms); return; }
     if (e == LAVA) { lava(c, ms); return; }
+    if (e == AURORA) { aurora(c, ms); return; }
+    if (e == POLICE) { police(c, ms); return; }
     for (int y = 0; y < H; y++)
       for (int x = 0; x < W; x++) {
         float a = x * 6.2831853f / W;  // whole waves round the ring, so there is no seam
